@@ -12,6 +12,9 @@ Write-Host ""
 $PATTERN_VERSION = (Select-String -Path 'skills/pattern/SKILL.md' -Pattern 'version:\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
 $USE_CASE_VERSION = (Select-String -Path 'skills/use-case/SKILL.md' -Pattern 'version:\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
 $XREF_VERSION = (Select-String -Path 'skills/cross-reference/SKILL.md' -Pattern 'version:\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+$COMPOSITION_VERSION = (Select-String -Path 'skills/composition/SKILL.md' -Pattern 'version:\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+$ONE_PAGER_VERSION = (Select-String -Path 'skills/one-pager/SKILL.md' -Pattern 'version:\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+$DOMAIN_VERSION = (Select-String -Path 'skills/domain/SKILL.md' -Pattern 'version:\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
 
 # Extract required dependency versions from pattern SKILL.md x-skill-requires line
 $patternContent = Get-Content 'skills/pattern/SKILL.md' -Raw
@@ -30,6 +33,9 @@ Write-Host "Current skill versions:"
 Write-Host "  pattern:          v$PATTERN_VERSION"
 Write-Host "  use-case:         v$USE_CASE_VERSION"
 Write-Host "  cross-reference:  v$XREF_VERSION"
+Write-Host "  composition:      v$COMPOSITION_VERSION"
+Write-Host "  one-pager:        v$ONE_PAGER_VERSION"
+Write-Host "  domain:           v$DOMAIN_VERSION"
 Write-Host ""
 Write-Host "Required dependencies (from pattern SKILL.md):"
 Write-Host "  model:            >= v$REQUIRED_MODEL"

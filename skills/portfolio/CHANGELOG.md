@@ -2,6 +2,12 @@
 
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- An architecture pattern or a reference architecture is in form with a Connections table or an Interfaces table, and with a Diagram section or a Composition section.
+
 ## [0.1.0] - 2026-10-18
 
 ### Added

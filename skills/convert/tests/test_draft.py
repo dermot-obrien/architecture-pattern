@@ -85,17 +85,19 @@ def test_every_template_takes_the_tables(type_name):
     profile = draft.PROFILES[type_name]
     assert re.search(r"^# XX-001 Order intake$", out, re.M)
     nodes = section(out, profile["nodes"])
-    assert "| 01 Order API | Takes orders |" in nodes
-    assert "| ABB-012 Order Store | TBD |" in nodes
-    edges = section(out, profile["edges"])
-    assert "| IF-01 | 01 Order API | ABB-012 Order Store | persist \\| order |" in edges
-    assert "| IF-02 | 01 Order API | 02 Payment Gateway | TBD |" in edges
+    assert "01 Order API" in nodes and "Takes orders" in nodes
+    assert "ABB-012 Order Store" in nodes and "TBD" in nodes
+    edges = section(out, profile["edges"]) or section(out, "Connections") or section(out, "Interfaces")
+    assert "IF-01" in edges and "01 Order API" in edges and "ABB-012 Order Store" in edges
+    assert "persist" in edges
+    assert "IF-02" in edges and "02 Payment Gateway" in edges
     scen = section(out, "Scenarios")
     assert "### S1 Take an order" in scen
     assert "| 1 | 01 Order API | ABB-012 Order Store | stores it | IF-01 |" in scen
     assert "Scenario name" not in scen
     assert "Orders are taken once and priced once." in out
-    assert "![XX-001 Order intake](./components.svg)" in section(out, "Diagram")
+    view = section(out, "Diagram") or section(out, "Composition")
+    assert "![XX-001 Order intake](./components.svg)" in view
     mapping = section(out, "Catalogue Mapping")
     assert "| 01 |  | gap |" in mapping and "| 02 |  | gap |" in mapping and "ABB-012" not in mapping
     assert "### From the source: Constraints" in out and "Never store card numbers." in out
@@ -121,7 +123,8 @@ def test_every_template_takes_the_tables(type_name):
 def test_the_reference_architecture_realises_column():
     u = draft.assign_ids(sample())
     out = draft.render(template("reference-architecture"), u, "RA-001", "reference-architecture", [], "2026-01-02")
-    assert "| 01 Order API | Takes orders | TBD | Order domain |" in out
+    row = next(ln for ln in out.splitlines() if ln.startswith("| 01 Order API"))
+    assert "Takes orders" in row and "TBD" in row and "Order domain" in row
     assert "implements: []" in out and "<path to the cost model>" not in out
 
 

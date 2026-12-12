@@ -1,0 +1,50 @@
+{
+  "$comment": "What a one-pager picks from each kind of document. A repository overrides or adds kinds by binding profiles = \"<path>\" in [suite.one-pager]; a document narrows its own one-pager with a one_pager block in its front matter. See references/profiles.md.",
+  "overviewSentences": 3,
+  "points": 5,
+  "kinds": {
+    "abb": {
+      "label": "Architecture Building Block",
+      "badge": "ABB",
+      "colour": "#4A90D9",
+      "match": { "frontmatter": { "building_block.type": "ABB" }, "id": "^ABB-\\d{3}" },
+      "panels": [
+        { "title": "Features", "section": ["Features"], "columns": [{ "header": ["Feature", "ID"] }, { "header": ["Description", "Feature description"], "until": ":" }], "max": 12 },
+        { "title": "Integration points", "section": ["Integration points", "Ports", "Interfaces"], "columns": [{ "header": ["Integration point", "Port", "Interface", "ID"] }, { "header": "Name" }, { "header": "Direction" }], "max": 10 }
+      ],
+      "related": ["realised_by", "specialises", "extends"]
+    },
+    "sbb": {
+      "label": "Solution Building Block",
+      "badge": "SBB",
+      "colour": "#ED6B06",
+      "match": { "frontmatter": { "building_block.type": "SBB" }, "id": "^SBB-\\d{3}" },
+      "panels": [
+        { "title": "Realises", "frontmatter": "realises", "fields": ["abb", "coverage"], "headers": ["ABB", "Coverage"], "max": 6 },
+        { "title": "Features", "section": ["Features"], "columns": [{ "header": ["Feature", "ID"] }, { "header": ["Description", "Feature description"], "until": [":", ";", ","], "words": 12 }], "max": 10 },
+        { "title": "Integration points", "section": ["Integration points", "Ports", "Interfaces"], "columns": [{ "header": ["Integration point", "Port", "Interface", "ID"] }, { "header": "Name" }, { "header": "Direction" }, { "header": "Protocol", "until": ["(", "+"], "words": 6 }], "max": 10 }
+      ],
+      "related": ["primary_abb", "realises_abbs"]
+    },
+    "pattern": {
+      "label": "Reference Architecture",
+      "labels": { "RA": "Reference Architecture", "AP": "Architecture Pattern", "SA": "Solution Architecture" },
+      "badge": "RA",
+      "colour": "#7A5E79",
+      "match": { "frontmatter": { "document_type": "pattern" }, "id": "^(RA|AP|SA)-\\d{3}" },
+      "panels": [
+        { "title": "Building blocks", "section": ["Building Blocks", "Required Building Blocks"], "columns": [{ "header": ["Building Block", "Component", "ID"] }, { "header": ["Relationship", "Kind"] }], "max": 12 },
+        { "title": "Scenarios", "section": ["Scenarios"], "headings": 3, "max": 6 },
+        { "title": "Variation points", "section": ["Variation Points"], "columns": [{ "header": ["Variation", "Variation point"] }, { "header": "Binding" }], "max": 8 }
+      ],
+      "related": ["composes", "composed_by", "implements", "primary_ra", "realises_ras", "realises"]
+    }
+  },
+  "chips": [
+    { "label": "Controls", "section": ["Controls and Guardrails"], "column": 0 },
+    { "label": "Risks", "section": ["Risks"], "column": 0, "class": "risk" },
+    { "label": "Decisions", "pattern": "ADR-\\d{4}" },
+    { "label": "Considerations", "pattern": "CDN-\\d{3}" }
+  ],
+  "skipSections": ["Revisions", "References"]
+}

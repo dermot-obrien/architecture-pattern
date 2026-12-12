@@ -2,6 +2,33 @@
 
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- The solution design template answers what a design review asks besides what an assessment reads: a Summary; an optional strengths, weaknesses, opportunities and threats table; Placement (hosting, regions, availability zones and resilience tier per building block); Identity and Access (how user access is granted and removed, each service identity and its credential, and where authorisation is managed); Operations rows for security events, audit, dashboards, backup, management access, currency and vendor support; Roles and Support; Actions beside Open Questions; Delivery Horizons; Future Considerations; References; a Glossary; and Document Administration with the design's governance status, its approvals and its version history. A security standards row joins Cross-Cutting Concerns, and the diagram guidance offers an overview layer above the component view. Every existing table and heading is unchanged, so a document written from the template still translates into a design specification as before; the new sections are read by people, not by the specify flow, until the assessment schema has fields for them.
+- The template says that a section that does not apply says so and why rather than being deleted, except the model, agent and eval facets and Catalogue Mapping, whose absence is the answer.
+
+### Fixed
+
+- `SKILL.md` and the `template` description of the `types` option in `inputs.toml` name `solution-design` among the shipped templates. It has shipped since 0.13.0, and `builtin:solution-design` binds it, but both lists named only the other three.
+- The knowledge-retrieval example contract reads a Connections table or an Interfaces table, and a scenario column named Connection or Interface, so the shipped templates and a document that still says Interfaces share one binding.
+
+## [0.16.0] - 2026-12-12
+
+### Added
+
+- `scripts/ports.py`: an integrity check that every port a reference architecture's Connections table uses is declared in the ABB or SBB it names. Errors for a blank port where the table has the column, an undeclared port, a block with no document, a port used as provided on one line and required on another, and a Connections table without port columns; warnings for a direction that contradicts the block's declaration and an SBB port with no ABB mapping. `--tier N` checks only documents of tier N or better, `--solutions` adds solution architectures (where missing port columns warn, since their template has none), `--json` and `--verbose`. A pattern renumbered from an AP warns rather than errs until its ports are added.
+- The solution architecture (SA) type: `assets/templates/solution-architecture.md`, one solution for one consumer. SA is to RA as SBB is to ABB: it names the RAs it realises in `primary_ra` and `realises_ras` (not `implements`), binds the RA's variation points, and has a Conformance table with one row per effective control it inherits. A thin SA for a paved-road agent is about a page.
+- `scripts/conformance.py`: checks an SA against its RAs (realised targets exist and are RAs, never an AP; approval gate; one Conformance row per effective control, inherited transitively through `composes`, with Exception needing an ADR and Compensated an LC and evidence; every SBB box accounted for by a realised RA) and the composition rules (composites compose any building block, a legacy AP only AP and ABB, ABB and SBB nothing; cycles; an RA composing an SA warns). `--all`, `--json`, and `--rules-only <index.md>` for any composite.
+- `scripts/pack.mjs`: decision pack printing for a pattern.
+- A per-type `outputDir` under `[suite.pattern.types.<name>]`: `register.py outdir --type <name>` prints it and `next --type <name>` searches it too.
+- `application` as a `pattern_scope`, for one agent or AI application.
+
+### Changed
+
+- `hosting-profile` is no longer listed as a `pattern_scope`.
+
 ## [0.15.0] - 2026-10-28
 
 ### Added

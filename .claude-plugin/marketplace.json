@@ -15,7 +15,7 @@
       "source": "./",
       "strict": false,
       "description": "Author an architecture pattern at any scope as one Markdown document that is also the model and the deck: the draw.io diagram and scenario overlays are generated from its tables and validated against it, and its tagged sections publish as HTML slides and a PDF.",
-      "version": "0.15.0",
+      "version": "0.16.0",
       "author": {
         "name": "Dermot O'Brien",
         "url": "https://github.com/dermot-obrien"
@@ -39,12 +39,12 @@
       "dependencies": [
         {
           "name": "model",
-          "version": "^0.9.0",
+          "version": "^0.12.0",
           "marketplace": "diagram-model"
         },
         {
           "name": "markdown-deck",
-          "version": "^0.6.0",
+          "version": "^0.7.0",
           "marketplace": "markdown-deck"
         }
       ]
@@ -76,7 +76,7 @@
       "dependencies": [
         {
           "name": "pattern",
-          "version": "^0.15.0"
+          "version": "^0.16.0"
         },
         {
           "name": "model",
@@ -118,7 +118,7 @@
       "dependencies": [
         {
           "name": "pattern",
-          "version": "^0.15.0"
+          "version": "^0.16.0"
         },
         {
           "name": "use-case",
@@ -186,7 +186,7 @@
       "dependencies": [
         {
           "name": "pattern",
-          "version": "^0.15.0"
+          "version": "^0.16.0"
         },
         {
           "name": "use-case",
@@ -223,6 +223,87 @@
         {
           "name": "portfolio",
           "version": "^0.1.0"
+        }
+      ]
+    },
+    {
+      "name": "composition",
+      "source": "./",
+      "strict": false,
+      "description": "Pin what an architecture artefact is composed of, for sign-off and audit: a composition lock with git-blob and Merkle digests, a drift check, a bill of architecture, and a decision pack printed on A4 landscape.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Dermot O'Brien",
+        "url": "https://github.com/dermot-obrien"
+      },
+      "homepage": "https://github.com/dermot-obrien/architecture-pattern",
+      "repository": "https://github.com/dermot-obrien/architecture-pattern",
+      "license": "Apache-2.0",
+      "keywords": [
+        "architecture",
+        "composition",
+        "lock",
+        "decision-pack",
+        "agent-skill"
+      ],
+      "category": "documentation",
+      "skills": [
+        "./skills/composition"
+      ]
+    },
+    {
+      "name": "one-pager",
+      "source": "./",
+      "strict": false,
+      "description": "A single 16:9 slide and PDF for an architecture building block, solution building block or pattern, centred on its components diagram, using only words from the block's own index.md.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Dermot O'Brien",
+        "url": "https://github.com/dermot-obrien"
+      },
+      "homepage": "https://github.com/dermot-obrien/architecture-pattern",
+      "repository": "https://github.com/dermot-obrien/architecture-pattern",
+      "license": "Apache-2.0",
+      "keywords": [
+        "architecture",
+        "one-pager",
+        "slide",
+        "agent-skill"
+      ],
+      "category": "documentation",
+      "skills": [
+        "./skills/one-pager"
+      ]
+    },
+    {
+      "name": "domain",
+      "source": "./",
+      "strict": false,
+      "description": "Author a domain, the technology view of a capability: which building blocks it owns and consumes, the ports it provides and requires, and C4-aligned views generated from the one model.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Dermot O'Brien",
+        "url": "https://github.com/dermot-obrien"
+      },
+      "homepage": "https://github.com/dermot-obrien/architecture-pattern",
+      "repository": "https://github.com/dermot-obrien/architecture-pattern",
+      "license": "Apache-2.0",
+      "keywords": [
+        "architecture",
+        "domain",
+        "capability",
+        "c4",
+        "agent-skill"
+      ],
+      "category": "documentation",
+      "skills": [
+        "./skills/domain"
+      ],
+      "dependencies": [
+        {
+          "name": "model",
+          "version": "^0.12.0",
+          "marketplace": "diagram-model"
         }
       ]
     }

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "domain.schema.json",
+  "title": "Domain document front matter (v0.1.0)",
+  "description": "The front matter of a domain document. Upstream it sits beside pattern.schema.json in the continuum's standards/schemas and composes envelope.schema.json; here it stands alone so it can be checked without the continuum.",
+  "type": "object",
+  "properties": {
+    "pattern_type": {"const": "domain"},
+    "pattern_scope": {"type": "string", "description": "The scope bound for the domain's level, such as capability-area or capability."},
+    "domain": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^DOM-[A-Z]+-[0-9]+$"},
+        "realises": {"type": "string"},
+        "parent": {"type": ["string", "null"]}
+      },
+      "required": ["id", "realises"]
+    },
+    "model": {
+      "type": "object",
+      "properties": {"diagram": {"type": "string"}},
+      "required": ["diagram"]
+    },
+    "contains": {"type": "array", "items": {"type": "string", "pattern": "^DOM-[A-Z]+-[0-9]+$"}, "description": "Generated: child domains."},
+    "consumes": {"type": "array", "items": {"type": "string", "pattern": "^DOM-[A-Z]+-[0-9]+$"}, "description": "Generated: domains depended on."},
+    "realises_capabilities": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 1},
+    "realised_by_contexts": {"type": "array", "items": {"type": "string"}, "description": "Bounded contexts realising this domain (authored)."}
+  },
+  "required": ["pattern_type", "pattern_scope", "domain", "model", "realises_capabilities"]
+}

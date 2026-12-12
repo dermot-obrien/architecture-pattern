@@ -1,4 +1,4 @@
-## Context
+## Summary
 
 Several products keep balances that disagree, because each overwrites its own copy of the current state [R1]. An event-sourced ledger stores every change as an immutable event and derives the current state by replaying them [W1], so every balance can be traced to the events that made it.
 
@@ -13,7 +13,7 @@ The forces are auditability against the cost of replay. Replay grows with the st
 | 03 | Projector | Derives balances from the ledger [W2] |
 | 04 | Balance view | Serves the derived balances |
 
-## Interfaces
+## Connections
 
 | ID | From | To | Description |
 |---|---|---|---|

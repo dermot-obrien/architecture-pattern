@@ -4,9 +4,9 @@ description: Author an architecture pattern as one Markdown document that is als
 license: CC-BY-4.0 AND Apache-2.0. Content under CC BY 4.0, code under Apache-2.0; see LICENSE and NOTICE.
 compatibility: Python 3.11+ and Node 18+. Requires the `model` skill (diagram-model repository) and the `markdown-deck` skill (markdown-deck repository), installed wherever the agent reads skills. draw.io desktop is optional; without it, views are exported by hand from draw.io desktop or online and stamped. PDF export needs playwright.
 metadata:
-  version: "0.15.0"
+  version: "0.16.0"
   homepage: https://github.com/dermot-obrien/architecture-pattern
-  x-skill-requires: "pkg:generic/dermot-obrien/diagram-model/model ^0.9.0, pkg:generic/dermot-obrien/markdown-deck/markdown-deck ^0.6.0"
+  x-skill-requires: "pkg:generic/dermot-obrien/diagram-model/model ^0.12.0, pkg:generic/dermot-obrien/markdown-deck/markdown-deck ^0.7.0"
   x-derived-from: "https://github.com/dermot-obrien/ai-assisted-architecture/tree/5a1c13860ad5093125afb3c41a82793e084cc0b7/skills/pattern"
 ---
 
@@ -40,21 +40,7 @@ python <skills>/model/bin/model.py doctor --skill pattern --json
 
 `python scripts/check.py`, run from the workspace root, is the post-install check: it confirms `model` and `markdown-deck` are installed, then runs the same `doctor`.
 
-Do not proceed on an error, and do not guess a path. Every path this skill needs comes from that output:
-
-| Binding | Used for |
-|---|---|
-| `siblings.model` | The model CLI, at `<that>/bin/model.py` |
-| `siblings.markdown-deck` | The deck CLI, at `<that>/bin/markdown-deck.mjs` |
-| `outputDir` | Where a new pattern folder is created by default. Unset, `patterns/` at the repository root: `register.py outdir` prints the folder in use |
-| `idSeries` | The prefix for a new pattern's id when no `types` are bound: `AP`, the architecture pattern's series |
-| `types` | The repository's kinds of pattern, if bound, each with its `label`, its own `idSeries` and how physical it may be. Use the labels as the repository's names for them |
-| `register` | The register of minted ids, if bound. `register.py next` gives the next free number, from it and from the folders, and `register.py add` gives the pattern its row |
-| `template` | The repository's own template for every pattern, if it declares one. A type's own `template` wins over it. `scripts/template.py which [--type <type>]` prints the one to use |
-| `deckTheme` | Passed to markdown-deck |
-| `ontologySchema` | The repository's own schema, which the section structure is expected to match, if declared. Guidance only; nothing validates a pattern against it |
-| `patternsRoot` | Where a participation step's Uses finds the participating pattern. Unset, `outputDir` is used. `doctor` prints the root in use as `composition.patternsRoot` |
-| `approvedStatuses` | Front matter statuses the composition's approval gate counts as approved. Default Final, Approved, Active, Published |
+Do not proceed on an error, and do not guess a path. Every path this skill needs comes from that output. What each binding is for, including a type's own `idSeries` such as `AP`, `RA` and `SA` for a solution architecture, is in [references/authoring.md](references/authoring.md).
 
 The contract is declared in `inputs.toml` beside this file. The repository answers it in `[suite.pattern]` of its `.agents/skill-bindings.toml`.
 
@@ -75,17 +61,17 @@ If `doctor` does not list both under `siblings`, stop and tell the user to insta
 
 Every architecture model is a pattern: building blocks, the interfaces between them and the scenarios that walk across them. What a practice calls its kinds of pattern, such as an architecture pattern (technology-agnostic, ABBs), a reference architecture (technology-specific, mainly SBBs) and a solution design (one for one consumer, with tables a design assessment reads), is the repository's to say, in `types`; this skill authors every kind the same way.
 
-Shipped templates: `architecture-pattern`, `reference-architecture`, `collaboration`; `convert` brings old diagrams in.
+Shipped templates: `architecture-pattern`, `reference-architecture`, `solution-design`, `solution-architecture`, `collaboration`; `convert` brings old diagrams in.
 
 Patterns differ by semantic type, which has up to three parts:
 
 | Part | Values | Set by |
 |---|---|---|
 | Type | The names bound in `types`, if any | The author, in front matter as `pattern_type`, or implied by the id's series. `model validate` checks the boxes fit it |
-| Scope | `problem` for one recurring problem; `domain`, `capability-area`, `platform`, `hosting-profile` or `epic` for a composed design | The author, in front matter as `pattern_scope` |
+| Scope | `problem` for one recurring problem; `domain`, `capability-area`, `platform`, `application` (one agent or AI application) or `epic` for a composed design | The author, in front matter as `pattern_scope` |
 | Abstraction | `conceptual`, `logical`, `physical`, `mixed` | Derived by `model validate` from the kinds of box, never declared |
 
-A problem-scope pattern opens with Intent: the problem, the forces it balances and the invariant it enforces, and is usually short. A wider-scope pattern opens with Context and names the narrower patterns it applies. Any mix of boxes is allowed: local roles, catalogued logical building blocks and products, and external context. Report the derived abstraction. A conceptual pattern explains and scopes; one that a team will build from must be physical.
+Every pattern opens with its Summary. For a problem scope it states the problem, the forces it balances and the invariant it enforces, and the pattern is usually short; for a wider scope it says what is covered and names the narrower patterns it applies. Any mix of boxes is allowed: local roles, catalogued logical building blocks and products, and external context. Report the derived abstraction. A conceptual pattern explains and scopes; one that a team will build from must be physical.
 
 ## Tying a pattern to capabilities
 
@@ -107,10 +93,10 @@ The section list is not arbitrary; each answers a documented failure mode or a s
 
 | Section | Why it is there |
 |---|---|
-| Intent, or Context and Non-Goals | Intent states the problem and forces that make a pattern reusable. For a wider scope, the dominant failure mode is adoption for legitimacy rather than fit, and non-goals are the cheapest mitigation |
+| Summary, and Non-Goals | The one opening section: for a problem scope the problem, forces and invariant that make a pattern reusable; for a wider scope what it covers and what done looks like. It is also the pull-out decision packs and reports print for a pattern that composes this one. For a wider scope, the dominant failure mode is adoption for legitimacy rather than fit, and non-goals are the cheapest mitigation |
 | Quality Attributes | Six-part scenarios with response measures, so conformance is testable |
-| Diagram, Building Blocks | The component view. arc42 Building Block View, C4 Component level |
-| Interfaces | TOGAF requires interfaces as one of four minimum building-block specification items. Integration points are the primary stability risk |
+| Composition, Building Blocks | The component view, a short paragraph followed by the diagram. arc42 Building Block View, C4 Component level |
+| Connections | TOGAF requires interfaces as one of four minimum building-block specification items, and a connection is a consumer using one. Integration points are the primary stability risk |
 | Scenarios | Kruchten's "+1" view, whose stated function is validating the design |
 | Cross-Cutting Concerns | Identity, security, observability and retry belong to no single component, so a components-and-interfaces structure loses them |
 | Variation Points | A path with no escape hatch for legitimate edge cases gets abandoned |
@@ -122,9 +108,9 @@ Target at most about ten pages, and far less for a problem-scope pattern. Tables
 
 ### 1. Create the document
 
-When `types` are bound, settle the type first, asking the user if the request does not make it plain: a design in ABBs naming no technology is one kind, a design in SBBs and products another. Set `pattern_type` in the front matter, and on a technology-specific pattern `implements: [<its id>]` for the pattern it makes concrete or instantiates. Number it first: `python <skills>/pattern/scripts/register.py next --type <type>` (with no `types` bound, plain `next`) prints the next free id in `idSeries`, from the register when one is bound and from the folder names under `patternsRoot` and `outputDir` either way, so a pattern filed into a category folder still counts. Never number a pattern by looking in `outputDir` alone. With no register, `patternsRoot` or `outputDir` bound it scans every folder in the repository and says so on stderr; pass that warning on to the user once. Copy the template `python <skills>/pattern/scripts/template.py which --type <type>` prints (no `--type` without types) into `<ID>-<slug>/index.md` in the folder the user names, else in the folder `register.py outdir` prints: `outputDir`, or the default `patterns/` at the repository root, creating it if need be. When it prints a note that the folder is the default, tell the user once where the pattern went and that `outputDir` changes it. It is the type's own template, else the repository's, else one this skill ships for the type, else `assets/template.md`. Never edit a shipped template; a repository replaces one by binding its own, which `template.py check` holds to the construct the binding reads. Fill it in this order, which is not document order:
+When `types` are bound, settle the type first, asking the user if the request does not make it plain: a design in ABBs naming no technology is one kind, a design in SBBs and products another. Set `pattern_type` in the front matter, and on a technology-specific pattern `implements: [<its id>]` for the technology-agnostic one it makes concrete; a solution architecture names its reference architectures in `primary_ra` and `realises_ras` instead (Solution architectures, below). Number it first: `python <skills>/pattern/scripts/register.py next --type <type>` (with no `types` bound, plain `next`) prints the next free id in `idSeries`, from the register when one is bound and from the folder names under `patternsRoot` and `outputDir` either way, so a pattern filed into a category folder still counts. Never number a pattern by looking in `outputDir` alone. With no register, `patternsRoot` or `outputDir` bound it scans every folder in the repository and says so on stderr; pass that warning on to the user once. Copy the template `python <skills>/pattern/scripts/template.py which --type <type>` prints (no `--type` without types) into `<ID>-<slug>/index.md` in the folder the user names, else in the folder `register.py outdir` prints: `outputDir`, or the default `patterns/` at the repository root, creating it if need be. When it prints a note that the folder is the default, tell the user once where the pattern went and that `outputDir` changes it. It is the type's own template, else the repository's, else one this skill ships for the type, else `assets/template.md`. Never edit a shipped template; a repository replaces one by binding its own, which `template.py check` holds to the construct the binding reads. Fill it in this order, which is not document order:
 
-Intent, or Context and Non-Goals for a wider scope, then Patterns Applied where published patterns cover part of the design, including every participating pattern a composite pattern's scenarios run (see step 6), then Building Blocks, then Interfaces. Interfaces is where most of the thinking happens, and it usually sends you back to revise Building Blocks. Write each Provider and Consumer, and each Actor and Target in a scenario's steps, as the identifier followed by the name, as Building Blocks has it (`ABB-901 Retrieval Service`, `04 Identity provider`), never the bare identifier: the table is read on the page and on its deck slide, and a reader should not have to look names up. The model reads only the leading identifier. `python <skills>/pattern/scripts/name-endpoints.py <file-or-folder>` fills in names from the Building Blocks table, and `--check` reports without changing anything; `publish.py` notes any document that still needs it. Only then the diagram, then Scenarios, then the controls and decisions, which are the residue of everything above.
+Summary (with Non-Goals for a wider scope), then Patterns Applied where published patterns cover part of the design, including every participating pattern a composite pattern's scenarios run (see step 6), then Building Blocks, then Connections. Connections is where most of the thinking happens, and it usually sends you back to revise Building Blocks. A connection is a consumer using an interface its provider offers, so each row names the Consumer before the Provider; `## Interfaces` is the earlier name for the same table and is still read. Write each Consumer and Provider, and each Actor and Target in a scenario's steps, as the identifier followed by the name, as Building Blocks has it (`ABB-901 Retrieval Service`, `04 Identity provider`), never the bare identifier: the table is read on the page and on its deck slide, and a reader should not have to look names up. The model reads only the leading identifier. `python <skills>/pattern/scripts/name-endpoints.py <file-or-folder>` fills in names from the Building Blocks table, and `--check` reports without changing anything; `publish.py` notes any document that still needs it. Only then the diagram, then Scenarios, then the controls and decisions, which are the residue of everything above.
 
 When `register` is bound, give the pattern its row as soon as the folder exists, so no one else takes the number:
 
@@ -140,9 +126,9 @@ It appends the row and refuses an id already there. Appending is deliberate: two
 python <model>/bin/model.py emit index.md --to drawio --out components.drawio
 ```
 
-The tables are the model. Every row in Building Blocks becomes a shape carrying its identifier, every row in Interfaces becomes a labelled connector, and every scenario's steps table becomes a numbered overlay on its own layer.
+The tables are the model. Every row in Building Blocks becomes a shape carrying its identifier, every row in Connections becomes a labelled connector, and every scenario's steps table becomes a numbered overlay on its own layer.
 
-Generated layout is a mechanical grid. Open the result, arrange it, and save. From then on use `sync`, never `emit`, because `emit` would discard the arrangement and `sync` preserves it:
+Generated layout is a mechanical grid, drawn in the house style (the model skill's SKILL.md, under Generating a diagram): boxes coloured by abstraction, ids on catalogued boxes, straight connections arrowed at the provider, a key along the bottom. Give a Connections row a Kind of `secondary` for an identity, account-link or audit flow to draw it dashed. Open the result, arrange it, and save. To bring an older diagram to the house style without moving anything, `python <model>/bin/model.py restyle index.md components.drawio`. From then on use `sync`, never `emit`, because `emit` would discard the arrangement and `sync` preserves it:
 
 ```bash
 python <model>/bin/model.py sync index.md components.drawio
@@ -165,29 +151,7 @@ Report what it finds. The findings that matter are the ones invisible to the eye
 
 ### 4. Render or export the view, and animate the scenarios
 
-With draw.io desktop installed:
-
-```bash
-python <model>/bin/model.py render components.drawio --out components.svg --layer Structure
-python <model>/bin/model.py animate index.md
-```
-
-Without it, draw.io online does the same job by hand. Open the `.drawio`, show only the Structure layer, export it as SVG to `components.svg` beside the diagram, and record what it shows so it is checked for staleness like a render:
-
-```bash
-python <model>/bin/model.py stamp components.svg --diagram components.drawio --layer Structure
-python <model>/bin/model.py animate index.md
-```
-
-`animate` draws on that committed view and never needs draw.io. `python <model>/bin/model.py drawio` says whether draw.io desktop is installed. Commit the diagram, the view and its `.render.json` together.
-
-The structure is the one static image. The scenarios are shown by the animated walkthrough, `scenarios.html`, a self-contained page that opens from disk and steps through each scenario on the structure: the step's number on the acting box, the arrow to its target, the rest dimmed. Link to `./scenarios.html` at the top of `## Scenarios` and give it one deck slide:
-
-```markdown
-<!-- deck:html src="./scenarios.html" title="Scenario walkthrough" header="true" -->
-```
-
-Each scenario keeps its steps table, because the walkthrough is generated from it, but carries no image and no slide tag of its own. Re-run `animate` after moving shapes. A static image per scenario, the structure plus exactly one overlay, is still available with `render --layer Structure --layer "S1 <name>"` when a medium cannot run the page.
+With draw.io desktop, render the Structure layer to `components.svg` and run `animate`. Without it, export that layer by hand and stamp it. `drawio` says which renderer is in use. The commands, the walkthrough and the controls view are in [references/authoring.md](references/authoring.md). The slide tag and the image markup for controls are in [references/solution-and-packs.md](references/solution-and-packs.md).
 
 ### 5. Publish the deck
 
@@ -197,9 +161,7 @@ Tag the sections an audience needs, typically six to twelve, then publish the fo
 python <skills>/pattern/scripts/publish.py <folder>
 ```
 
-It runs `model scan`, prints the composition of every composite pattern, and for every document that declares a diagram and passes validation it renders `<stem>.svg` beside the document, builds the animated walkthrough when the model has scenarios, then builds `dist/<name>/deck.html` and `deck.pdf` with the bound `deckTheme`. `--scenario-images` also renders one `<stem>-sN.svg` per scenario; `--no-animate` skips the walkthrough. `--render auto` (the default) renders a view only when it is missing or older than its diagram and draw.io desktop is installed, and otherwise requires it to be current; `--render never` never calls draw.io, for a build machine without it, and fails naming each view to export and stamp; `--render always` re-renders every view. `--no-deck` stops after the views and the walkthrough, for a site build that builds its own decks from them: run it with `--recursive` over the pattern folders before the site's deck build, so a deck never embeds a missing or stale view. `<name>` is the file stem, or the folder name for an `index.md`. Reference the views in the document by those names. A model that fails validation, including the composition's approval gate, is skipped unless `--force`, and the errors are listed; `--dry-run` says what would be done, `--no-pdf` stops at HTML, and `--thumbnails` opens each deck's slide index with thumbnails rather than titles. The script works on any declared model, so a folder holding a pattern and two alternative views publishes all three in one run.
-
-The document keeps its detail; the deck shows a selection of it. Untagged sections stay document-only, and `deck:skip` removes detail from a slide without removing it from the document.
+It renders the views, builds the walkthrough, then `dist/<name>/deck.html` and `deck.pdf`. Untagged sections stay document-only, and `deck:skip` removes detail from a slide without removing it from the document. The flags, including `--render`, `--no-deck` and `--force`, are in [references/authoring.md](references/authoring.md).
 
 ### 6. Compose patterns
 
@@ -209,17 +171,23 @@ In the scenario's step table, a `Uses` column names on a participation step the 
 
 Read [references/compose.md](references/compose.md) before composing: it has the notation and its grounding in UML 2.5.1 and BPMN 2.0.2, the join rules, the approval gate, and how the diagram's `Participating patterns` regions, the `[+]` marker and the walkthrough's drill-in work.
 
+A participating pattern is a building block of the composing pattern, at system grain, beside its ABBs and SBBs. Say how it is held in a third column of Patterns Applied, **Aggregation**: `shared` when its building blocks are instances owned and approved elsewhere, such as a governed ingress every agent route uses, or `composite` when this pattern deploys them. Draw in the composing pattern only the boxes its own scenarios touch, and reach the participating pattern only through its Start and Finish boxes and their ports.
+
+### 7. Ports, and replacing a building block
+
+A connection may name the port at each end, `Consumer Port` and `Provider Port`. `python <skills>/pattern/scripts/ports.py` checks those ports against the building-block documents; `--tier N` keeps documents of that delivery tier or better, and `--solutions` adds solution architectures. The columns, the rename, and what each finding means are in [references/solution-and-packs.md](references/solution-and-packs.md).
+
+### 8. Summaries and decision packs
+
+`scripts/pack.mjs` reads each block's Summary for a decision pack. It loads `marked` and `gray-matter` from the workspace and does no printing. The functions are in [references/solution-and-packs.md](references/solution-and-packs.md).
+
+### 9. Solution architectures
+
+A solution architecture names the reference architectures it realises in `primary_ra` and `realises_ras`, not `implements`, and never realises an AP. Use the shipped template and check it with `python <skills>/pattern/scripts/conformance.py`. The conformance table, the composition rules and the thin paved-road form are in [references/solution-and-packs.md](references/solution-and-packs.md).
+
 ## Rules that are easy to get wrong
 
-Scenarios are layers, not pages. Duplicating a page regenerates every draw.io cell id, so the overlay arrows stop referencing the real shapes.
-
-A scenario cannot express branching, loops, concurrency or failure paths, because a communication diagram has no combined fragments. Two to four scenarios, each a straight-line flow of roughly five to ten steps. Anything with real alternatives belongs in a sequence diagram, and say so in one line where the reader expects the overlay.
-
-Every diagram carries a key. Omitting it is the most commonly skipped rule and a primary comprehension failure.
-
-A box with no catalogue entry yet takes a local id, a plain number leading its cell such as `01 Gateway` when the binding sets `local_pattern`, and a row in a `## Catalogue Mapping` table saying what it realises, partly covers, or leaves as a gap. Do not invent a catalogue id to get past validation. When the entry exists, `model rename` promotes it. To bring an existing hand-drawn diagram into a model, write its tables, then `model sync --adopt --dry-run` and read what it would tag.
-
-Identifiers are never hyperlinked in body text. Write the plain identifier and its name together; publishing rewrites them.
+Scenarios are layers, not pages. A scenario is a straight-line flow; branching belongs in a sequence diagram. Every diagram carries a key. A box with no catalogue entry takes a local id, and identifiers are never hyperlinked in body text. The detail is in [references/authoring.md](references/authoring.md).
 
 ## Reporting back
 

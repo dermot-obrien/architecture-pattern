@@ -2,6 +2,12 @@
 
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The drafting method names the shipped headings, Summary and Connections. A template that still uses Context or Interfaces is unchanged.
+
 ## [0.1.0] - 2026-10-18
 
 ### Added

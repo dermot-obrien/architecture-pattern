@@ -6,7 +6,7 @@ Author an architecture pattern, at any scope from one recurring problem to a who
 
 The document's tables generate the draw.io diagram and its numbered scenario overlays, and are validated against it, so a diagram that drifts is caught rather than believed. The document's tagged sections publish as HTML slides and a PDF.
 
-This repository ships six [Agent Skills](https://agentskills.io/specification), usable in VS Code with GitHub Copilot, Cursor, Claude Code, Codex, Gemini CLI and any other agent that reads the format. Nothing in them assumes a particular agent, IDE or organisation.
+This repository ships nine [Agent Skills](https://agentskills.io/specification), usable in VS Code with GitHub Copilot, Cursor, Claude Code, Codex, Gemini CLI and any other agent that reads the format. Nothing in them assumes a particular agent, IDE or organisation.
 
 | Skill | What it writes |
 |---|---|
@@ -16,6 +16,9 @@ This repository ships six [Agent Skills](https://agentskills.io/specification), 
 | `cross-reference` | References to another catalogue's building blocks and patterns, `ops:ABB-024`, without clashes, and stable addresses for your own. It needs only Node; see [cross-references](docs/cross-references.md) |
 | `portfolio` | The repository's patterns as a managed portfolio: an inventory page, tags for what needs conversion or deprecation, an archive kept with `git mv`, and placeholders from a backlog. It finds patterns only by the signature in their front matter; see [the portfolio](docs/portfolio.md) |
 | `draft` | A first draft of a placeholder, from research in the repository and online, citing every source and marked for review; see [drafting a placeholder](docs/portfolio.md#drafting-a-placeholder) |
+| `composition` | A composition lock for a capability area, capability, domain, reference architecture or pattern: git-blob and Merkle digests, a drift check, a bill of architecture, and a decision pack. It loads `gray-matter` and `marked` from the workspace through `createRequire` |
+| `one-pager` | One 16:9 slide and PDF for an architecture building block, solution building block or pattern, using only words from that document. It loads `gray-matter` and `marked` from the workspace through `createRequire` |
+| `domain` | A domain, the technology view of a capability: the building blocks it owns and consumes, its ports, and C4-aligned views. It imports the `model` skill |
 
 `pattern` is composition. It depends on two skills that are useful on their own and live in their own repositories:
 
@@ -72,7 +75,7 @@ A directory in the project installs the skills for that workspace; one under you
 
 ### With the install script
 
-Run from the root of the repository to install into. It installs every skill of the latest release (`pattern`, `use-case`, `cross-reference`, `portfolio`, `draft`, `convert`) with `model` and `markdown-deck` into `.agents/skills/`, runs `npm install` for `markdown-deck` and runs each skill's check. Run it again to update: it backs up the installed copies first. `-Skills pattern,use-case` (bash: `--skills pattern,use-case`) installs only those, and `-CheckOnly` (`--check-only`) shows what it would do. In a workspace that declares its skills in `.agents/skills.json`, as [Architecture Continuum](https://github.com/dermot-obrien/architecture-continuum) installs them, it moves each declared skill to its latest release tag and reinstalls with the workspace's own installer instead.
+Run from the root of the repository to install into. It installs every skill of the latest release (`pattern`, `use-case`, `cross-reference`, `portfolio`, `draft`, `convert`, `composition`, `one-pager`, `domain`) with `model` and `markdown-deck` into `.agents/skills/`, runs `npm install` for `markdown-deck` and runs each skill's check. Run it again to update: it backs up the installed copies first. `-Skills pattern,use-case` (bash: `--skills pattern,use-case`) installs only those, and `-CheckOnly` (`--check-only`) shows what it would do. In a workspace that declares its skills in `.agents/skills.json`, as [Architecture Continuum](https://github.com/dermot-obrien/architecture-continuum) installs them, it moves each declared skill to its latest release tag and reinstalls with the workspace's own installer instead.
 
 PowerShell:
 
@@ -109,15 +112,15 @@ gh skill install dermot-obrien/markdown-deck markdown-deck
 Clone each repository at a release tag and copy its skill folder. This works with any agent; the [quick start](docs/quick-start.md#2-make-a-workspace-and-install-the-three-skills) has the same commands for PowerShell.
 
 ```bash
-git clone --depth 1 --branch pattern--v0.15.0 https://github.com/dermot-obrien/architecture-pattern.git _src/architecture-pattern
-git clone --depth 1 --branch model--v0.9.2 https://github.com/dermot-obrien/diagram-model.git _src/diagram-model
-git clone --depth 1 --branch markdown-deck--v0.6.8 https://github.com/dermot-obrien/markdown-deck.git _src/markdown-deck
+git clone --depth 1 --branch pattern--v0.16.0 https://github.com/dermot-obrien/architecture-pattern.git _src/architecture-pattern
+git clone --depth 1 --branch model--v0.12.0 https://github.com/dermot-obrien/diagram-model.git _src/diagram-model
+git clone --depth 1 --branch markdown-deck--v0.7.0 https://github.com/dermot-obrien/markdown-deck.git _src/markdown-deck
 mkdir -p .agents/skills
 cp -r _src/architecture-pattern/skills/pattern _src/architecture-pattern/skills/use-case _src/diagram-model/skills/model _src/markdown-deck/skills/markdown-deck .agents/skills/
 rm -rf _src
 ```
 
-Copy into `.claude/skills`, `.cursor/skills`, `.github/skills` or a home directory from the table instead of `.agents/skills` to suit your agent. Release tags are named `<skill>--v<version>`. Every skill a release changes is tagged on the same commit, so the `pattern--v0.15.0` clone also carries use-case 0.4.1, cross-reference 0.3.1, and portfolio, draft and convert 0.1.0; copy any of them from `_src/architecture-pattern/skills/` the same way. The three tags above were tested together. Leave out `use-case` if you do not write use cases. For a user-level install, copy into `~/.agents/skills` (or your agent's own) and run the check from any workspace.
+Copy into `.claude/skills`, `.cursor/skills`, `.github/skills` or a home directory from the table instead of `.agents/skills` to suit your agent. Release tags are named `<skill>--v<version>`. Every skill a release changes is tagged on the same commit, so the `pattern--v0.16.0` clone also carries use-case 0.4.1, cross-reference 0.3.1, portfolio, draft and convert 0.1.0, and composition, one-pager and domain 0.1.0; copy any of them from `_src/architecture-pattern/skills/` the same way. The three tags above were tested together. Leave out `use-case` if you do not write use cases. For a user-level install, copy into `~/.agents/skills` (or your agent's own) and run the check from any workspace.
 
 ### VS Code with GitHub Copilot, or Cursor
 

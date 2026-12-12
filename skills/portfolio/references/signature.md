@@ -83,9 +83,9 @@ Every type shares the same essence, and `tag` checks for it. Each part is an H2 
 
 | Part | Architecture pattern, reference architecture | Collaboration, use case | Holds |
 |---|---|---|---|
-| diagram | `## Diagram` | `## Diagram` | The diagram |
+| diagram | `## Diagram` or `## Composition` | `## Diagram` | The diagram |
 | boxes | `## Building Blocks` | `## Participants` | A table, with at least one row |
-| links | `## Interfaces` | `## Interactions` | A table, with at least one row |
+| links | `## Connections` or `## Interfaces` | `## Interactions` | A table, with at least one row |
 | scenarios | `## Scenarios` | `## Scenarios` | At least one `###` scenario or a table |
 
 A repository whose template names them otherwise binds `[suite.portfolio.form.<type>]`, for example `boxes = ["Components", "Building Blocks"]`.

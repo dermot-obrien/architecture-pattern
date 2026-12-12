@@ -19,13 +19,13 @@ from .unit import box, slug
 
 PROFILES = {
     "architecture-pattern": {
-        "suite": "pattern", "series": "AP", "nodes": "Building Blocks", "edges": "Interfaces",
-        "lead": ("Intent", "Context"), "skill": "pattern",
+        "suite": "pattern", "series": "AP", "nodes": "Building Blocks", "edges": "Connections",
+        "lead": ("Summary", "Intent", "Context"), "skill": "pattern",
         "template": "assets/templates/architecture-pattern.md", "group": "Source",
         "label": "architecture pattern"},
     "reference-architecture": {
-        "suite": "pattern", "series": "RA", "nodes": "Building Blocks", "edges": "Interfaces",
-        "lead": ("Intent", "Context"), "skill": "pattern",
+        "suite": "pattern", "series": "RA", "nodes": "Building Blocks", "edges": "Connections",
+        "lead": ("Summary", "Intent", "Context"), "skill": "pattern",
         "template": "assets/templates/reference-architecture.md", "group": "Source",
         "label": "reference architecture"},
     "use-case": {
@@ -189,8 +189,12 @@ def table_text(header, rule, rows) -> list:
 
 
 def _col(header, *names):
+    """The first header that is `name` or starts with `name` and a space.
+
+    A bare prefix would read Connection as Consumer."""
     for i, h in enumerate(header):
-        if any(h.lower().startswith(n) for n in names):
+        low = h.lower()
+        if any(low == n or low.startswith(n + " ") for n in names):
             return i
     return None
 
@@ -225,6 +229,16 @@ def default_kind(b, profile) -> str:
     return "participant"
 
 
+def edge_names(profile) -> tuple:
+    """Headings an edge table may use. Connections is the shipped pattern heading;
+    Interfaces is the earlier name and is still read."""
+    names = []
+    for n in (profile["edges"], "Connections", "Interfaces"):
+        if n not in names:
+            names.append(n)
+    return tuple(names)
+
+
 def edge_rows(u, header) -> list:
     rows = []
     pi, ci = _col(header, "provider"), _col(header, "consumer")
@@ -248,7 +262,7 @@ def edge_rows(u, header) -> list:
 def step_rows(u, sc, header) -> list:
     rows = []
     si, ai, ti = _col(header, "step"), _col(header, "actor"), _col(header, "target")
-    xi, ii = _col(header, "action"), _col(header, "interface")
+    xi, ii = _col(header, "action"), _col(header, "connection", "interface")
     for st in sc["steps"]:
         r = [""] * len(header)
         if si is not None:
@@ -445,8 +459,8 @@ def render(template_text, u, ident, type_name, sources, today=None) -> str:
 
     if not replace_table((profile["nodes"],), lambda h: node_rows(u, h, profile)):
         raise ValueError(f"the template has no {profile['nodes']} table")
-    if not replace_table((profile["edges"],), lambda h: edge_rows(u, h)):
-        raise ValueError(f"the template has no {profile['edges']} table")
+    if not replace_table(edge_names(profile), lambda h: edge_rows(u, h)):
+        raise ValueError(f"the template has no {' or '.join(edge_names(profile))} table")
 
     # Scenarios: everything from the first ### under the section is replaced.
     sec = find_section(lines, "Scenarios")
@@ -479,8 +493,9 @@ def render(template_text, u, ident, type_name, sources, today=None) -> str:
         if sec:
             lines[sec[2] + 1:sec[2] + 1] = [""] + u["summary"].split("\n")
 
-    # The structure view under Diagram.
-    sec = find_section(lines, "Diagram")
+    # The structure view under Diagram, or under Composition when the template
+    # embeds the component view there.
+    sec = find_section(lines, "Diagram") or find_section(lines, "Composition")
     if sec and not any("components.svg)" in ln and ln.lstrip().startswith("![")
                        for ln in uncommented(lines[sec[2]:sec[3]])):
         at = sec[3]
@@ -553,12 +568,12 @@ columns    = {{ id = "{node_col}", label = "{node_col}", group = "{profile['grou
 section    = "{profile['edges']}"
 entity     = "edge"
 id_pattern = 'IF-[0-9]{{2,3}}'
-columns    = {{ id = "Interface", source = "Provider", target = "Consumer", label = "Purpose" }}
+columns    = {{ id = "Connection|Interface", source = "Provider", target = "Consumer", label = "Purpose" }}
 
 [markdown.scenarios]
 section         = "Scenarios"
 heading_pattern = '^(S[0-9]+)\\b[\\s:.-]*(.*)$'
-columns         = {{ step = "Step", actor = "Actor", action = "Action", edge = "Interface", target = "Target" }}
+columns         = {{ step = "Step", actor = "Actor", action = "Action", edge = "Connection|Interface", target = "Target" }}
 
 [rules]
 node_id_mismatch = "warn"

@@ -48,10 +48,10 @@ MARKDOWN = (".md", ".mdx")
 # The four parts every type shares: a diagram, the boxes, the links between them, and the
 # scenarios that walk across them. A heading may carry a number ("3. Building Blocks").
 DEFAULT_FORM = {
-    "architecture-pattern": {"diagram": ["Diagram"], "boxes": ["Building Blocks"],
-                             "links": ["Interfaces"], "scenarios": ["Scenarios"]},
-    "reference-architecture": {"diagram": ["Diagram"], "boxes": ["Building Blocks"],
-                               "links": ["Interfaces"], "scenarios": ["Scenarios"]},
+    "architecture-pattern": {"diagram": ["Diagram", "Composition"], "boxes": ["Building Blocks"],
+                             "links": ["Connections", "Interfaces"], "scenarios": ["Scenarios"]},
+    "reference-architecture": {"diagram": ["Diagram", "Composition"], "boxes": ["Building Blocks"],
+                               "links": ["Connections", "Interfaces"], "scenarios": ["Scenarios"]},
     "collaboration": {"diagram": ["Diagram"], "boxes": ["Participants"],
                       "links": ["Interactions"], "scenarios": ["Scenarios"]},
     "use-case": {"diagram": ["Diagram"], "boxes": ["Participants"],

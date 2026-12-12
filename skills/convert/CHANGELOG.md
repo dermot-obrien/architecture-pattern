@@ -2,6 +2,12 @@
 
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- An architecture pattern or a reference architecture is drafted into the template's Connections table, and the component view is placed under Composition when the template has no Diagram section. A document that still has an Interfaces table is read the same way.
+
 ## [0.1.0] - 2026-10-18
 
 ### Added
