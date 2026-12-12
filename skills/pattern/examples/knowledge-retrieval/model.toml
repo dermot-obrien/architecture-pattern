@@ -8,6 +8,7 @@ bindingsVersion = "1.0"
 node_id_attrs = ["abb_id", "sbb_id"]
 edge_id_attr  = "iface_id"
 group_attr    = "pattern"
+label_ids     = false
 
 [[markdown.tables]]
 section    = "Building Blocks"
@@ -37,6 +38,7 @@ node_id_mismatch = "warn"
 edge_missing_id  = "warn"
 
 [style]
+key   = "none"
 node  = "rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#25303F;fontColor=#25303F;fontSize=14;align=center;verticalAlign=middle;"
 edge  = "edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#3A4654;fontColor=#3A4654;labelBackgroundColor=#FFFFFF;"
 badge = "ellipse;whiteSpace=wrap;html=1;fillColor=#C25B54;strokeColor=none;fontColor=#FFFFFF;fontSize=14;fontStyle=1;"
