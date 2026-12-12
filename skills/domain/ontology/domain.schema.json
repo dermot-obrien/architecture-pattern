@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pkg:generic/dermot-obrien/architecture-continuum/domain-ontology@0.1.0",
+  "title": "Domain ontology",
+  "description": "The domain layer of the layered ontology: a Domain is the technology view of exactly one Capability, a model (Pattern) of the building blocks that deliver it and how they interact, composed as the capability tree is composed. Additive: it names the base ontology's Pattern, Capability, Component and Interface by $ref and changes none of them. See the domain skill's references/standard-domain.md.",
+  "$defs": {
+    "Domain": {
+      "title": "Domain",
+      "description": "The technology view of one capability: the building blocks taking part in delivering it, how they interact, its boundary and the ports at that boundary. A Pattern with pattern_type domain and pattern_scope capability-area or capability. Its identifier is derived from the capability's (DOM-{capability}); its parent is the domain of the capability's parent. Owned and consumed building blocks are derived from the capability's realisation table (Primary owns, Supporting consumes) and rolled up from child domains; required ports are derived from other domains' provided ports. People, process, organisation and maturity stay on the Capability. In C4 terms the domain is the software system; its building blocks are containers; its child domains make a system landscape.",
+      "allOf": [
+        {"$ref": "https://github.com/dermot-obrien/ai-assisted-architecture/standards/ontology/ontology-schema.json#/$defs/Pattern"}
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^DOM-[A-Z]+-[0-9]+$", "description": "DOM- followed by the realised capability's identifier."},
+        "realises_capability_id": {
+          "type": "string",
+          "description": "The one capability this domain is the technology view of.",
+          "x-link": {"$ref": "https://github.com/dermot-obrien/ai-assisted-architecture/standards/ontology/ontology-schema.json#/$defs/Capability"}
+        },
+        "parent_domain_id": {
+          "type": "string",
+          "description": "DERIVED. The domain of the capability's parent; absent for a top-level domain.",
+          "x-link": {"$ref": "#/$defs/Domain"}
+        },
+        "child_domain_ids": {
+          "type": "array", "items": {"type": "string"},
+          "description": "DERIVED. One per child capability (front matter contains).",
+          "x-link": {"$ref": "#/$defs/Domain"}
+        },
+        "consumes_domain_ids": {
+          "type": "array", "items": {"type": "string"},
+          "description": "DERIVED. Domains owning what this one consumes, and those providing the ports it requires (front matter consumes).",
+          "x-link": {"$ref": "#/$defs/Domain"}
+        },
+        "owned_component_ids": {
+          "type": "array", "items": {"type": "string"},
+          "description": "DERIVED. Building blocks (ABBs, and the SBBs realising them) owned here and in no other domain.",
+          "x-link": {"$ref": "https://github.com/dermot-obrien/ai-assisted-architecture/standards/ontology/ontology-schema.json#/$defs/Component"}
+        },
+        "consumed_component_ids": {
+          "type": "array", "items": {"type": "string"},
+          "description": "DERIVED. Building blocks owned by another domain that this one depends on.",
+          "x-link": {"$ref": "https://github.com/dermot-obrien/ai-assisted-architecture/standards/ontology/ontology-schema.json#/$defs/Component"}
+        },
+        "provided_ports": {"type": "array", "items": {"$ref": "#/$defs/DomainPort"}, "description": "Authored where the part lives; delegated to a parent when used from outside it."},
+        "required_port_ids": {
+          "type": "array", "items": {"type": "string"},
+          "description": "DERIVED. Other domains' provided ports naming this domain, or one inside it, as consumer.",
+          "x-link": {"$ref": "#/$defs/DomainPort"}
+        },
+        "realised_by_context_ids": {
+          "type": "array", "items": {"type": "string"},
+          "description": "Bounded contexts (solution-space boundaries: team, language, services) realising this domain."
+        }
+      },
+      "required": ["id", "realises_capability_id"]
+    },
+    "DomainPort": {
+      "title": "Domain port",
+      "description": "An interface a domain provides at its boundary (a UML provided port, a C4 relationship crossing the system boundary). Identified as {domain}/{key}, such as DOM-CP-081/P1. Its part is an owned building block; its consumers are domains. The DDD relationship to its consumers is recorded on it.",
+      "allOf": [
+        {"$ref": "https://github.com/dermot-obrien/ai-assisted-architecture/standards/ontology/ontology-schema.json#/$defs/Interface"}
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^DOM-[A-Z]+-[0-9]+/P[0-9]+$"},
+        "owner_domain_id": {"type": "string", "x-link": {"$ref": "#/$defs/Domain"}},
+        "part_component_id": {
+          "type": "string",
+          "x-link": {"$ref": "https://github.com/dermot-obrien/ai-assisted-architecture/standards/ontology/ontology-schema.json#/$defs/Component"}
+        },
+        "consumer_domain_ids": {"type": "array", "items": {"type": "string"}, "x-link": {"$ref": "#/$defs/Domain"}},
+        "protocol": {"type": "string"},
+        "relationship": {
+          "type": "string",
+          "enum": ["open-host-service", "published-language", "customer-supplier", "conformist", "anti-corruption-layer", "partnership", "shared-kernel"]
+        }
+      },
+      "required": ["id", "owner_domain_id"]
+    }
+  }
+}

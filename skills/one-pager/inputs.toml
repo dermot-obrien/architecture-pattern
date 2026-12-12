@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# What this skill needs from the repository it is installed into, and nothing about where any
+# of it lives. The consuming repository answers in [suite.one-pager] of its
+# .agents/skill-bindings.toml. Every option is optional; paths are relative to that file.
+#
+# Checked by:  python <skills>/model/bin/model.py doctor --skill one-pager
+# Shown by:    node <skills>/one-pager/scripts/one-pager.mjs doctor
+
+[inputs]
+short_description = "Bindings for one-pagers of building blocks and patterns"
+
+[inputs.options.outputDir]
+type = "dir"
+required = false
+description = """Where build writes each block's one-pager folder, without --out or --beside.
+Unset, dist/one-pagers at the workspace root."""
+
+[inputs.options.theme]
+type = "file"
+required = false
+description = """A deck theme: CSS custom properties (--slide-bg, --heading, --cover-bg, --accent
+and others), so one-pagers match the repository's decks. Unset, [suite.markdown-deck] theme,
+else the skill's own neutral colours."""
+
+[inputs.options.profiles]
+type = "file"
+required = false
+description = """A JSON file merged over the skill's assets/profiles.json: kinds by name, and
+chips, points, overviewSentences and skipSections replaced. See references/profiles.md."""
+
+[inputs.options.roots]
+type = "string"
+required = false
+description = """Comma-separated folders searched for the folder an identifier names. Unset,
+the workspace root."""
+
+[inputs.options.linkBase]
+type = "string"
+required = false
+description = """The published site's base URL. The footer links the source document to
+<linkBase><folder>/."""

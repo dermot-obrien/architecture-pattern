@@ -268,10 +268,53 @@ jobs:
             test_complexity.py \
             test_scenarios.py \
             test_composite.py \
-            test_edge_cases.py
+            test_edge_cases.py \
+            test_conformance.py \
+            test_publish.py
       - name: Run tests with coverage
         working-directory: skills/pattern/tests
         run: pytest --cov=.. --cov-report=term-missing
+
+  composition-one-pager-domain:
+    name: composition, one-pager and domain tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Choose the diagram-model ref
+        id: model-ref
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          ref=main
+          if git ls-remote --exit-code --heads https://github.com/dermot-obrien/diagram-model "refs/heads/$BRANCH" >/dev/null 2>&1; then
+            ref="$BRANCH"
+          fi
+          echo "diagram-model at $ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: dermot-obrien/diagram-model
+          ref: ${{ steps.model-ref.outputs.ref }}
+          path: .deps/diagram-model
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workspace markdown packages
+        run: |
+          npm init -y
+          npm install --no-audit --no-fund gray-matter marked
+      - name: composition, one-pager and pattern pack tests
+        run: |
+          node --test skills/composition/scripts/*.test.mjs
+          node --test skills/one-pager/scripts/*.test.mjs
+          node --test skills/pattern/tests/pack.test.mjs
+      - name: domain tests
+        env:
+          MODEL_SKILL_DIR: ${{ github.workspace }}/.deps/diagram-model/skills/model
+        run: python -m unittest discover -s skills/domain/tests
 
   versions:
     name: Each skill's versions agree

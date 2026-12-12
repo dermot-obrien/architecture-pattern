@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Name the endpoints in a pattern's Interfaces and scenario steps tables.
+"""Name the endpoints in a pattern's Connections and scenario steps tables.
 
-A Provider or Consumer cell in Interfaces, or an Actor or Target cell in a scenario's
+A Consumer or Provider cell in Connections (or Interfaces, its earlier name), or an Actor
+or Target cell in a scenario's
 steps table under Scenarios, holding only an identifier ("ABB-901", "04") is rewritten as
 the identifier followed by the name its Building Blocks row gives it ("ABB-901 Retrieval
 Service", "04 Identity provider"). The model reads only the leading identifier,
@@ -28,8 +29,10 @@ ROW = re.compile(r"^\s*\|(.*)\|\s*$")
 SEP = re.compile(r"^\s*\|[\s:|-]+\|\s*$")
 FENCE = re.compile(r"^\s*(```|~~~)")
 BLOCK_SECTIONS = {"building blocks", "required building blocks"}
-# Top-level section, then the columns in its tables that name a building block.
-ENDPOINT_COLUMNS = {"interfaces": {"provider", "consumer"}, "scenarios": {"actor", "target"}}
+# Top-level section, then the columns in its tables that name a building block. Connections
+# is the current name of the Interfaces table; both are read.
+ENDPOINT_COLUMNS = {"connections": {"consumer", "provider"}, "interfaces": {"consumer", "provider"},
+                    "scenarios": {"actor", "target"}}
 
 
 def cells(line):

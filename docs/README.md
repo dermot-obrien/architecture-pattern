@@ -2,7 +2,7 @@
 
 # Documentation
 
-Documentation for the `pattern` skill, the `use-case` skill that publishes with it, and the `convert` skill that brings existing material into either. Start with the quick start; the rest is reference.
+Documentation for the `pattern` skill, the `use-case` skill that publishes with it, the `convert` skill that brings existing material into either, and the `composition`, `one-pager` and `domain` skills. Start with the quick start; the rest is reference.
 
 | Page | For |
 |---|---|
@@ -19,6 +19,9 @@ Documentation for the `pattern` skill, the `use-case` skill that publishes with 
 | [Converting](converting.md) | The `convert` skill: turning existing diagrams (draw.io, SVG, PNG) and their notes into architecture patterns, reference architectures, use cases or collaborations, and archiving the originals |
 | [Cross-references](cross-references.md) | The `cross-reference` skill: referring to another catalogue's identifiers, the registers, checks, and the Docusaurus plugins |
 | [The portfolio](portfolio.md) | The `portfolio` and `draft` skills: the front matter signature, the inventory page, tagging and archiving, backlogs and placeholders, drafting from research, and a guide to cleaning out a repository |
+| [Composition](../skills/composition/SKILL.md) | The `composition` skill: locks, drift, the bill of architecture and decision packs. It loads `gray-matter` and `marked` from the workspace |
+| [One-pager](../skills/one-pager/SKILL.md) | The `one-pager` skill: one slide and PDF from a building block or pattern. It loads `gray-matter` and `marked` from the workspace |
+| [Domain](../skills/domain/SKILL.md) | The `domain` skill: the technology view of a capability. It imports the `model` skill |
 
 The skill itself, what an agent reads, is [skills/pattern/SKILL.md](../skills/pattern/SKILL.md), with detail in [references/compose.md](../skills/pattern/references/compose.md) and [references/links.md](../skills/pattern/references/links.md).
 

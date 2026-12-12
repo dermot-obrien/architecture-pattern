@@ -15,7 +15,7 @@
 # installer. Sources it does not know are left as they are.
 #
 # Without one: copies the skills from the latest release into .agents/skills, every skill the
-# release ships (pattern, use-case, cross-reference, portfolio, draft, convert) unless --skills
+# release ships (pattern, use-case, cross-reference, portfolio, draft, convert, composition, one-pager, domain) unless --skills
 # names some, with model and markdown-deck, backing up any installed copy first. A first install
 # and an update are the same run.
 #

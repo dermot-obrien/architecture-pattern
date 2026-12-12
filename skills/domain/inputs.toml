@@ -1,0 +1,40 @@
+# The bindings the domain skill reads, under [suite.domain] in .agents/skill-bindings.toml.
+# Every path is relative to the binding file. `domain.py doctor` reports what it resolved.
+
+[suite.domain]
+dir                    = { required = true,  description = "Where domain documents live. A domain's folder is the chain of its capabilities' slugs beneath it" }
+idFormat               = { required = false, default = "DOM-{capability}", description = "A domain's identifier, from the capability it realises" }
+register               = { required = false, description = "The domain register CSV that `register` writes" }
+diagram                = { required = false, default = "domain.drawio", description = "The structure diagram's file name, beside each document" }
+contextDiagram         = { required = false, default = "context.drawio", description = "The context diagram's file name" }
+includeRealisingBlocks = { required = false, default = true, description = "Show the blocks that realise an owned block (SBBs realising an ABB) as owned" }
+
+# One entry per level of the capability tree, top level first.
+[suite.domain.levels]
+scope         = { required = true,  description = "The domain's pattern_scope at this level, such as capability-area or capability" }
+catalogue     = { required = true,  description = "The CSV listing the capabilities at this level" }
+id            = { required = true,  description = "Its identifier column" }
+name          = { required = true,  description = "Its name column" }
+slug          = { required = false, description = "Its folder-name column" }
+parent        = { required = false, description = "The column naming the parent capability" }
+parentPattern = { required = false, description = "A regex whose first group extracts the parent id from that column" }
+page          = { required = false, description = "The capability's page, holding its realisation table: {id}, {slug}, {parent}, {parent_slug}; a glob is allowed" }
+
+[suite.domain.realisation]
+section        = { required = false, default = "ABB Realisation", description = "The section of a capability page holding its realisation table (a leading number is ignored)" }
+idColumn       = { required = false, default = "ABB" }
+relationColumn = { required = false, default = "Relationship" }
+owned          = { required = false, default = ["Primary"], description = "Relationship values that make the block owned by the domain" }
+consumed       = { required = false, default = ["Supporting"], description = "Relationship values that make it consumed" }
+
+# One entry per building-block catalogue.
+[suite.domain.buildingBlocks]
+catalogue   = { required = true }
+id          = { required = true }
+name        = { required = true }
+description = { required = false }
+area        = { required = false, description = "A column naming the top-level capability the catalogue files the block under, checked as abb_area_drift" }
+realises    = { required = false, description = "A column naming the block this one realises, as an SBB names its ABB" }
+
+[suite.domain.rules]
+"*" = { required = false, description = "Rule name = error | warn | info | off" }

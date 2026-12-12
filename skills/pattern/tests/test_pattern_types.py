@@ -320,3 +320,31 @@ Finish: 02 Component B
         (pattern_dir / "index.md").write_text(pattern_content)
         
         assert (pattern_dir / "index.md").exists(), f"Failed to create {scope} pattern"
+
+
+def test_type_output_dir(temp_workspace, monkeypatch, capsys):
+    """A type's own outputDir is where `outdir --type` points, and is searched by `next --type`."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "pattern_register", Path(__file__).resolve().parent.parent / "scripts" / "register.py")
+    register = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(register)
+
+    bindings = temp_workspace / ".agents" / "skill-bindings.toml"
+    bindings.write_text(bindings.read_text() + """idSeries = "RA"
+
+[suite.pattern.types.solution-architecture]
+idSeries  = "SA"
+outputDir = "../solution-architectures"
+""")
+    (temp_workspace / "solution-architectures" / "SA-004-existing").mkdir(parents=True)
+    (temp_workspace / "solution-architectures" / "SA-004-existing" / "index.md").write_text("# SA-004\n")
+    (temp_workspace / "patterns" / "RA-007-other").mkdir()
+    monkeypatch.chdir(temp_workspace)
+
+    assert register.main(["outdir", "--type", "solution-architecture"]) == 0
+    assert Path(capsys.readouterr().out.strip()) == temp_workspace / "solution-architectures"
+    assert register.main(["outdir"]) == 0
+    assert Path(capsys.readouterr().out.strip()) == temp_workspace / "patterns"
+    assert register.main(["next", "--type", "solution-architecture"]) == 0
+    assert capsys.readouterr().out.strip() == "SA-005"

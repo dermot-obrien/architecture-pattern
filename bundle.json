@@ -12,16 +12,16 @@
     {
       "name": "pattern",
       "path": "skills/pattern",
-      "version": "0.15.0",
-      "purl": "pkg:generic/dermot-obrien/architecture-pattern/pattern@0.15.0",
+      "version": "0.16.0",
+      "purl": "pkg:generic/dermot-obrien/architecture-pattern/pattern@0.16.0",
       "requires": [
         {
           "purl": "pkg:generic/dermot-obrien/diagram-model/model",
-          "range": "^0.9.0"
+          "range": "^0.12.0"
         },
         {
           "purl": "pkg:generic/dermot-obrien/markdown-deck/markdown-deck",
-          "range": "^0.6.0"
+          "range": "^0.7.0"
         }
       ],
       "check": {
@@ -39,7 +39,7 @@
       "version": "0.4.1",
       "purl": "pkg:generic/dermot-obrien/architecture-pattern/use-case@0.4.1",
       "requires": [
-        { "purl": "pkg:generic/dermot-obrien/architecture-pattern/pattern", "range": "^0.15.0" },
+        { "purl": "pkg:generic/dermot-obrien/architecture-pattern/pattern", "range": "^0.16.0" },
         { "purl": "pkg:generic/dermot-obrien/diagram-model/model", "range": "^0.9.0" },
         { "purl": "pkg:generic/dermot-obrien/markdown-deck/markdown-deck", "range": "^0.6.0" }
       ],
@@ -60,7 +60,7 @@
       "requires": [
         {
           "purl": "pkg:generic/dermot-obrien/architecture-pattern/pattern",
-          "range": "^0.15.0"
+          "range": "^0.16.0"
         },
         {
           "purl": "pkg:generic/dermot-obrien/architecture-pattern/use-case",
@@ -101,7 +101,7 @@
       "version": "0.1.0",
       "purl": "pkg:generic/dermot-obrien/architecture-pattern/portfolio@0.1.0",
       "requires": [
-        { "purl": "pkg:generic/dermot-obrien/architecture-pattern/pattern", "range": "^0.15.0" },
+        { "purl": "pkg:generic/dermot-obrien/architecture-pattern/pattern", "range": "^0.16.0" },
         { "purl": "pkg:generic/dermot-obrien/architecture-pattern/use-case", "range": "^0.4.0" }
       ],
       "check": {
@@ -128,6 +128,59 @@
         ],
         "runtime": "python",
         "description": "the portfolio skill is installed, and the placeholders and drafts are listed"
+      }
+    },
+    {
+      "name": "composition",
+      "path": "skills/composition",
+      "version": "0.1.0",
+      "purl": "pkg:generic/dermot-obrien/architecture-pattern/composition@0.1.0",
+      "requires": [],
+      "check": {
+        "command": [
+          "node",
+          "scripts/composition.mjs",
+          "--help"
+        ],
+        "runtime": "node",
+        "description": "composition.mjs prints its commands. gray-matter and marked are loaded from the workspace when a lock or pack is built"
+      }
+    },
+    {
+      "name": "one-pager",
+      "path": "skills/one-pager",
+      "version": "0.1.0",
+      "purl": "pkg:generic/dermot-obrien/architecture-pattern/one-pager@0.1.0",
+      "requires": [],
+      "check": {
+        "command": [
+          "node",
+          "scripts/one-pager.mjs",
+          "--help"
+        ],
+        "runtime": "node",
+        "description": "one-pager.mjs prints its commands. gray-matter and marked are loaded from the workspace when a page is built"
+      }
+    },
+    {
+      "name": "domain",
+      "path": "skills/domain",
+      "version": "0.1.0",
+      "purl": "pkg:generic/dermot-obrien/architecture-pattern/domain@0.1.0",
+      "requires": [
+        {
+          "purl": "pkg:generic/dermot-obrien/diagram-model/model",
+          "range": "^0.12.0"
+        }
+      ],
+      "check": {
+        "command": [
+          "python",
+          "scripts/domain.py",
+          "--help"
+        ],
+        "runtime": "python",
+        "description": "domain.py prints its commands. The model skill is imported when a domain is built or checked"
       }
     }
   ],

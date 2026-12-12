@@ -19,6 +19,10 @@ Per model, written beside the document:
                             named index.md); built before the deck, so a deck:html
                             slide that embeds it is current
     <stem>-s1.svg, ...      one static image per scenario, only with --scenario-images
+    <stem>-controls.svg     the controls view, when the diagram has a Controls layer: the
+                            structure with its control badges and a system-wide strip,
+                            composed by `model controls-view` without draw.io; a deck
+                            shows it with <!-- deck:image src="./<stem>-controls.svg" -->
     dist/<name>/deck.html   when the document carries deck tags, and deck.pdf with it;
                             --no-deck stops before this, for a site build that makes
                             its own decks from the views written above
@@ -216,13 +220,32 @@ def publish(entry, theme, pdf, dry_run, thumbnails=False, scenario_images=False,
                      f"python {os.path.relpath(NAME_ENDPOINTS)} {entry['doc']}")
 
     views = [v for v in entry["views"] if scenario_images or not v.get("scenario")]
-    has_scenarios = any(v.get("scenario") for v in entry["views"])
+    has_scenarios = any(v.get("scenario") or v.get("controls") for v in entry["views"])
 
     # The participating patterns' regions are rendered with the structure by default.
     with_regions = regions and regions_layer(entry["diagram"])
     for v in views:
         out = os.path.join(docdir, v["file"])
         fresh = os.path.exists(out) and current(out)
+        if v.get("composed"):
+            # The view is composed by the model skill from the structure view,
+            # written first above, so it needs no draw.io. It draws on the document as well
+            # as the diagram, which its render record does not cover, so it is always
+            # recomposed; the output is deterministic, so an unchanged model rewrites it as
+            # it was.
+            if dry_run:
+                notes.append(f"would compose {v['file']}")
+                continue
+            mode = "never" if render == "never" or not has_drawio else "auto"
+            command = "risks-view" if v.get("risks") else "controls-view"
+            r = run([sys.executable, MODEL, command, entry["doc"], "--out", out,
+                     "--render", mode])
+            if r.returncode != 0 or not nonempty(out):
+                ok = False
+                notes.append(f"compose failed: {v['file']}: {(r.stderr or r.stdout).strip()[:200]}")
+            else:
+                notes.append(f"composed {v['file']}")
+            continue
         if render == "never" or (render == "auto" and (fresh or not has_drawio)):
             if fresh:
                 notes.append(f"current {v['file']}")
@@ -356,7 +379,10 @@ def main():
     theme = deck_theme(a.folder)
     has_drawio = drawio_available()
     if not a.json:
-        print(f"  draw.io desktop {'found' if has_drawio else 'not found'}; render mode {a.render}")
+        engine = run([sys.executable, MODEL, "drawio"]).stdout.strip() if has_drawio else ""
+        how = ("the browser engine" if "browser engine" in engine else "draw.io desktop") if has_drawio \
+            else "no renderer (draw.io desktop or the browser engine)"
+        print(f"  views render with {how}; render mode {a.render}")
     results = []
     for e in scanned["models"]:
         name = os.path.relpath(e["doc"], a.folder)
