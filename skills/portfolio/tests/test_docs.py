@@ -110,7 +110,7 @@ class Form(unittest.TestCase):
 
     def test_missing_parts(self):
         p = D.form_problems(self.doc("## Diagram\n\n![x](x.png)\n\n## Notes\n\ntext\n"))
-        self.assertEqual(p, ["no ## Building Blocks section", "no ## Interfaces section", "no ## Scenarios section"])
+        self.assertEqual(p, ["no ## Building Blocks section", "no ## Connections or Interfaces section", "no ## Scenarios section"])
 
     def test_section_without_table(self):
         body = "## Diagram\n\n## 3. Building Blocks\n\nTo do.\n\n## Interfaces\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n## Scenarios\n\n### S1 x\n"

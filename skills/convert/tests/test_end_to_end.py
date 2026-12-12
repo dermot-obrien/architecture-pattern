@@ -167,7 +167,8 @@ def test_dry_run_writes_and_moves_nothing(git_repo, copy_sources):
     before = sorted(str(p) for p in git_repo.rglob("*") if ".git" not in p.parts)
     r = run_convert("run", "order-intake", "--dry-run", cwd=git_repo)
     assert r.returncode == 0
-    assert "git mv to archive" in r.stdout and "would write patterns/AP-001-order-intake/index.md" in r.stdout
+    would = os.path.join("patterns", "AP-001-order-intake", "index.md")
+    assert "git mv to archive" in r.stdout and f"would write {would}" in r.stdout
     after = sorted(str(p) for p in git_repo.rglob("*") if ".git" not in p.parts)
     assert before == after
 
@@ -215,10 +216,16 @@ id_pattern = "(ABB|SBB)-[0-9]{3}"
 columns    = { id = "Participant", label = "Participant", group = "Kind" }
 
 [[markdown.tables]]
+section    = "Connections"
+entity     = "edge"
+id_pattern = "IF-[0-9]{2,3}"
+columns    = { id = "Connection|Interface", source = "Provider", target = "Consumer", label = "Purpose" }
+
+[[markdown.tables]]
 section    = "Interfaces"
 entity     = "edge"
 id_pattern = "IF-[0-9]{2,3}"
-columns    = { id = "Interface", source = "Provider", target = "Consumer", label = "Purpose" }
+columns    = { id = "Connection|Interface", source = "Provider", target = "Consumer", label = "Purpose" }
 
 [[markdown.tables]]
 section    = "Interactions"
@@ -229,7 +236,7 @@ columns    = { id = "Interface", source = "Provider", target = "Consumer", label
 [markdown.scenarios]
 section         = "Scenarios"
 heading_pattern = '^(S[0-9]+)\\b[\\s:.-]*(.*)$'
-columns         = { step = "Step", actor = "Actor", action = "Action", edge = "Interface", target = "Target" }
+columns         = { step = "Step", actor = "Actor", action = "Action", edge = "Connection|Interface", target = "Target" }
 
 [suite.pattern]
 outputDir = "../patterns"
@@ -287,7 +294,7 @@ def test_a_bound_workspace(git_repo, copy_sources):
     assert r.returncode == 0, r.stdout + r.stderr
     convert_check = os.path.join(SKILL, "scripts", "check.py")
     r = subprocess.run([sys.executable, convert_check], cwd=git_repo, capture_output=True, text=True)
-    assert r.returncode == 0 and "work/conversions" in r.stdout, r.stdout + r.stderr
+    assert r.returncode == 0 and os.path.join("work", "conversions") in r.stdout, r.stdout + r.stderr
     published_ok(git_repo / "patterns")
     published_ok(git_repo / "use-cases")
 

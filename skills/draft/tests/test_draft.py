@@ -117,8 +117,8 @@ class Draft(unittest.TestCase):
         self.assertNotIn("COMP-NNN Official Name | 07 Local role name | What happens", text)
         self.assertIn("## Controls and Guardrails", text)
         # deck tags stay with the heading they mark
-        self.assertRegex(text, r'<!-- deck:slide label="Interfaces" -->\s*\n## Interfaces')
-        self.assertRegex(text, r'<!-- deck:slide label="Component View" -->\s*\n## Diagram')
+        self.assertRegex(text, r'<!-- deck:slide label="Connections" -->\s*\n## Connections')
+        self.assertRegex(text, r'<!-- deck:slide label="Composition" -->\s*\n## Composition')
         self.assertIn('<!-- deck:html src="./scenarios.html"', text)
         # the placeholder note is gone, the candidate's notes kept
         self.assertNotIn("portfolio: a placeholder", text)
@@ -149,7 +149,7 @@ class Draft(unittest.TestCase):
         self.plan()
         bad = os.path.join(self.tmp, "bad.md")
         with open(bad, "w") as f:
-            f.write("## Context\n\nA claim [W9].\n\n## Market Size\n\nNot a template section [W1].\n")
+            f.write("## Summary\n\nA claim [W9].\n\n## Market Size\n\nNot a template section [W1].\n")
         before = read(self.doc)
         r = self.write(bad)
         self.assertEqual(r.returncode, 1)
@@ -174,7 +174,7 @@ class Draft(unittest.TestCase):
         self.plan()
         bad = os.path.join(self.tmp, "bad.md")
         with open(bad, "w") as f:
-            f.write("## Context\n\nNo citations at all.\n")
+            f.write("## Summary\n\nNo citations at all.\n")
         r = self.write(bad)
         self.assertEqual(r.returncode, 1)
         self.assertIn("cites no source", r.stdout)

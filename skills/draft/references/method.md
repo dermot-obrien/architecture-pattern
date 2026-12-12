@@ -6,9 +6,9 @@ How to turn research into a draft a reviewer can trust. The script checks the fo
 
 | Section | Look for | Good sources |
 |---|---|---|
-| Context (or Intent) | The recurring problem, the forces that pull against each other, and why the obvious answer fails | The original description of the pattern; the candidate's notes; the backlog row |
+| Summary (or Context, or Intent) | The recurring problem, the forces that pull against each other, and why the obvious answer fails | The original description of the pattern; the candidate's notes; the backlog row |
 | Building Blocks, or Participants | The responsibilities the solution needs, each one box | Descriptions of the pattern's structure; related patterns in the repository, whose building blocks may be reused by identifier |
-| Interfaces, or Interactions | What passes between the boxes, and in which direction | The same, plus protocol or interface specifications for a reference architecture |
+| Connections (or Interfaces, or Interactions) | What passes between the boxes, and in which direction | The same, plus protocol or interface specifications for a reference architecture |
 | Scenarios | Two to four flows that show the pattern working, each five to ten steps | Worked examples; the use cases the pattern serves |
 | Applicability, Not Applicable | When to use it, and when another pattern fits better | Comparisons and critiques; related patterns |
 | Risks and Trade-offs, Decisions | What it costs, and the choices a team must make | Critiques, experience reports, the consequences recorded in decision records |
@@ -36,7 +36,7 @@ For a reference architecture, also find the products and services that realise e
 A Markdown file of `## Heading` blocks, one per section you write, with the template's headings exactly (numbering is ignored). Tables keep the template's columns. Scenario headings are `### S1 Name`, as in the template.
 
 ```markdown
-## Context
+## Summary
 
 Several products keep balances that disagree [R1]. An event-sourced ledger stores every change as an immutable event and derives the state by replaying them [W1].
 

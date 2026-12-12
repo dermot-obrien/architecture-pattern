@@ -12,6 +12,7 @@
 ### Fixed
 
 - `SKILL.md` and the `template` description of the `types` option in `inputs.toml` name `solution-design` among the shipped templates. It has shipped since 0.13.0, and `builtin:solution-design` binds it, but both lists named only the other three.
+- The knowledge-retrieval example contract reads a Connections table or an Interfaces table, and a scenario column named Connection or Interface, so the shipped templates and a document that still says Interfaces share one binding.
 
 ## [0.16.0] - 2026-12-12
 
