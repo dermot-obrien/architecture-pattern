@@ -1,12 +1,11 @@
 ---
 name: composition
 description: Pin what an architecture artefact is composed of, at any level, for sign-off and audit. Builds a composition lock for a capability area, capability, domain, reference architecture or pattern, naming every part beneath it (capabilities, domains, RAs, patterns, ABBs, SBBs), each pinned by the git blob of its documents and a Merkle digest of everything below it, with an approved part pinned by its own lock rather than walked again. Checks committed locks for drift, says what changed and whether it changed without a version change, and writes a bill of architecture for a decision record. Use when asked to sign off, freeze, lock, baseline or pin a capability area, capability, domain, RA or pattern; to see what a capability area is built from; to check whether what was approved has drifted; or to produce the dependency summary for a decision pack.
+compatibility: Node 18+. Loads gray-matter and marked from the workspace through createRequire (npm install gray-matter marked). csv-parse the same way when a composition map reads CSV. This skill ships no node_modules of its own.
 metadata:
   version: "0.1.0"
-  status: Draft
-  provenance:
-    origin: ai-generated
-    review_state: ai-raw
+  status: "Draft"
+  provenance: "origin: ai-generated; review_state: ai-raw"
 ---
 
 # Composition

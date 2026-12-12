@@ -1,12 +1,11 @@
 ---
 name: one-pager
 description: Make a one-pager, a single 16:9 slide and PDF, for one architecture building block (ABB), solution building block (SBB) or pattern (RA, AP, SA), centred on its components diagram with the key facts beside and below it, every word picked from the block's own index.md and nothing written for it. Use when asked for a one-pager, one-page summary, single slide, placemat, executive or forum summary, or printable overview of an ABB, SBB, reference architecture or pattern, or to see what such a page would show before building it.
+compatibility: Node 18+. Loads gray-matter and marked from the workspace through createRequire, and playwright (with Edge or Chrome) the same way for the PNG and PDF. This skill ships no node_modules of its own.
 metadata:
   version: "0.1.0"
-  status: Draft
-  provenance:
-    origin: ai-generated
-    review_state: ai-raw
+  status: "Draft"
+  provenance: "origin: ai-generated; review_state: ai-raw"
 ---
 
 # One-pager

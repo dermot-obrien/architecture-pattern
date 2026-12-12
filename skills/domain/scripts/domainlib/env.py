@@ -173,15 +173,21 @@ def from_raw(raw: dict, root: str, source: str = "") -> DomainConfig:
                              description=b.get("description", ""), area=b.get("area", ""),
                              realises=b.get("realises", ""))
               for b in raw.get("buildingBlocks") or []]
+    # inputs.toml's default is a derived id, DOM-{capability}. An explicit empty
+    # idFormat keeps the numbered series (idSeries, idDigits) and requires a register.
+    if "idFormat" in raw:
+        id_format = str(raw.get("idFormat") or "")
+    else:
+        id_format = "DOM-{capability}"
     dcfg = DomainConfig(root=root, dir=raw["dir"], id_series=raw.get("idSeries", "DOM"),
-                        id_digits=int(raw.get("idDigits", 3)), id_format=raw.get("idFormat", ""),
+                        id_digits=int(raw.get("idDigits", 3)), id_format=id_format,
                         register=raw.get("register", ""), diagram=raw.get("diagram", "domain.drawio"),
                         context_diagram=raw.get("contextDiagram", "context.drawio"),
                         levels=levels, realisation=real, blocks=blocks,
                         include_realising=bool(raw.get("includeRealisingBlocks", True)),
                         source=source)
     if dcfg.id_format and not dcfg.derived:
-        raise BindingError("  ! [suite.domain] idFormat must contain {capability}; omit it for "
+        raise BindingError("  ! [suite.domain] idFormat must contain {capability}; leave it empty for "
                            "numbered identifiers (idSeries, idDigits)")
     if not dcfg.derived and not dcfg.register:
         raise BindingError("  ! [suite.domain] register is required: numbered domain identifiers "

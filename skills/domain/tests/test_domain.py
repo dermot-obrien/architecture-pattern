@@ -143,7 +143,7 @@ class Workspace:
 
 PORT_ROWS = ("| P1 | Gateway API | ABB-001 Gateway | HTTPS | DOM-CP-002, CP-003 | POST /v1 | open-host-service |\n"
              "| P2 | Admin API | ABB-001 Gateway | HTTPS | DOM-CP-002 | | |\n")
-PORT_HEADER = ("| Port | Name | Part | Protocol | Consumers | Contract | Relationship |\n"
+PORT_HEADER = ("| Integration point | Name | Part | Protocol | Consumers | Contract | Relationship |\n"
                "|---|---|---|---|---|---|---|\n")
 
 

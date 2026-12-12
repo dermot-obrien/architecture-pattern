@@ -13,6 +13,9 @@ echo ""
 PATTERN_VERSION=$(grep 'version:' skills/pattern/SKILL.md | head -1 | sed 's/.*"\(.*\)".*/\1/')
 USE_CASE_VERSION=$(grep 'version:' skills/use-case/SKILL.md | head -1 | sed 's/.*"\(.*\)".*/\1/')
 XREF_VERSION=$(grep 'version:' skills/cross-reference/SKILL.md | head -1 | sed 's/.*"\(.*\)".*/\1/')
+COMPOSITION_VERSION=$(grep 'version:' skills/composition/SKILL.md | head -1 | sed 's/.*"\(.*\)".*/\1/')
+ONE_PAGER_VERSION=$(grep 'version:' skills/one-pager/SKILL.md | head -1 | sed 's/.*"\(.*\)".*/\1/')
+DOMAIN_VERSION=$(grep 'version:' skills/domain/SKILL.md | head -1 | sed 's/.*"\(.*\)".*/\1/')
 
 # Extract required dependency versions from pattern SKILL.md x-skill-requires line
 REQUIRED_MODEL=$(grep 'x-skill-requires:' skills/pattern/SKILL.md | grep -o 'model \^[0-9\.]*' | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)
@@ -22,6 +25,9 @@ echo "Current skill versions:"
 echo "  pattern:          v$PATTERN_VERSION"
 echo "  use-case:         v$USE_CASE_VERSION"
 echo "  cross-reference:  v$XREF_VERSION"
+echo "  composition:      v$COMPOSITION_VERSION"
+echo "  one-pager:        v$ONE_PAGER_VERSION"
+echo "  domain:           v$DOMAIN_VERSION"
 echo ""
 echo "Required dependencies (from pattern SKILL.md):"
 echo "  model:            >= v$REQUIRED_MODEL"

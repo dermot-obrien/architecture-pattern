@@ -1,12 +1,12 @@
 ---
 name: domain
 description: Author and keep a domain, the technology view of a capability, as a composable model of the building blocks that take part in it and how they interact. One domain per capability area and per capability, mirroring the capability tree; each owns the building blocks its capability realises as Primary, consumes the rest through other domains' ports, and rolls up its child domains. Generates the domain document's derived tables, the C4-aligned views (system context, container, system landscape, dynamic) from the one model, a domain register, and checks containment, alignment and ports. Use when asked to create, scaffold, build or check a domain, to show what a capability area or capability is built from technically, which building blocks a domain owns or consumes, what a domain provides or requires, to draw a domain's context or container view, or to replace hand-drawn C4 diagrams with views generated from the model.
+compatibility: Python 3.11+. Imports the model skill from diagram-model. Install that skill wherever the agent reads skills, or set MODEL_SKILL_DIR.
 metadata:
   version: "0.1.0"
-  status: Draft
-  provenance:
-    origin: ai-generated
-    review_state: ai-raw
+  status: "Draft"
+  provenance: "origin: ai-generated; review_state: ai-raw"
+  x-skill-requires: "pkg:generic/dermot-obrien/diagram-model/model ^0.12.0"
 ---
 
 # Domain
