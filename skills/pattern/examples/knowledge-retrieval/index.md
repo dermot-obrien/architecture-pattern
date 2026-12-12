@@ -48,13 +48,13 @@ Done, for this domain, means a second consumer can integrate against the retriev
 | Freshness | A source document changes | The change is reflected or flagged stale within 24 hours |
 | Availability | The vector index is unavailable | A degraded, clearly labelled answer is returned within 2s rather than an error |
 
-<!-- deck:slide label="Component view" -->
+<!-- deck:slide label="Composition" -->
 
-## Diagram
-
-![AP-900 components](./components.svg)
+## Composition
 
 The structure. Retrieval sits behind one contract at ABB-901 Retrieval Service, so everything behind that seam is replaceable and everything in front of it is reusable.
+
+![AP-900 components](./components.svg)
 
 <!-- deck:skip -->
 The draw.io source is `components.drawio`. The structure lives on the base layer and each scenario is its own layer, so an overlay arrow references the real component shapes rather than a copy of them. Identifiers sit on the object wrapper as `abb_id`, not on the cell id, because draw.io regenerates cell ids on copy and paste.

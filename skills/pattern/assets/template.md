@@ -38,8 +38,7 @@ HOW TO USE THIS TEMPLATE
   pattern_scope: problem, domain, capability-area, platform, hosting-profile or epic.
 - Every architecture model is a pattern. Patterns differ by semantic type: the scope you
   author, and the abstraction model validate derives. A problem-scope pattern answers ONE
-  recurring problem: rename ## Context to ## Intent (the problem, its forces, the
-  invariant enforced) and delete the sections marked WIDER SCOPE. What is often called a
+  recurring problem: write the problem, its forces and the invariant enforced into ## Summary and delete the sections marked WIDER SCOPE. What is often called a
   reference architecture is a wide-scope pattern, unless your repository binds pattern
   types that name it otherwise, such as a reference architecture for a technology-specific
   pattern of SBBs and an architecture pattern for a technology-agnostic one of ABBs.
@@ -47,7 +46,7 @@ HOW TO USE THIS TEMPLATE
   catalogued products and external context. model validate derives the abstraction from
   them: all local is conceptual, logical blocks is logical, every box a product is
   physical, anything else is mixed. Only a physical one is something a team builds from.
-- Identifiers below are written as COMP-NNN for components, IF-NN for interfaces and
+- Identifiers below are written as COMP-NNN for components, IF-NN for connections and
   AP-NNN for patterns. Your repository's own series come from its binding file; if it
   declares a template of its own, use that instead of this one, because a house template
   carries the series, the deliverable code and the palette that belong to the repository
@@ -67,54 +66,33 @@ HOW TO USE THIS TEMPLATE
 
 <!-- deck:cover subtitle="One-line subtitle for the cover slide" -->
 
-## Context
+<!-- deck:slide label="Summary" -->
+
+## Summary
 
 <!--
-MANDATORY. For a problem scope, rename to ## Intent: the problem, its forces and the
-invariant enforced. For a wider scope: the domain, capability area, platform, hosting
-profile or epic covered, the drivers, and the target-state problem space this pattern
-addresses. Say what "done" looks like for the domain.
-Name the audience: who is expected to build against this.
+MANDATORY. The pattern's one opening section, in place of a Context or Intent: up to three
+short paragraphs and, optionally, a short list of key properties, then at most five points
+of note. Say what the pattern is and the problem it answers (for a problem scope: the
+problem, its forces and the invariant enforced; for a wider scope: the domain, platform or
+epic covered and what "done" looks like), what it composes, including any reference
+architecture it uses as a building block, who builds against it, and the source the design
+comes from. Points of note are what a reader of another pattern must not miss: open
+ADR-NNNN or CDN-NNN, building blocks still awaiting a product, known gaps.
+No tables, lists of components, headings or images, and nothing that only makes sense
+beside the rest of this document: the Summary is a pull-out, which decision packs and
+reports on a pattern that composes this one print word for word.
 -->
 
-### Non-Goals
+<!-- deck:slide label="Composition" -->
 
-<!--
-RECOMMENDED. What this pattern is explicitly NOT for. The dominant
-documented failure mode for this artefact is adoption for legitimacy rather than fit,
-and stating the non-goals is the cheapest mitigation. Three to five bullets.
--->
-
-### Quality Attributes
-
-<!--
-RECOMMENDED. The quality attributes this architecture is designed to meet, each with a
-response measure so conformance is testable. Use the six-part form: source, stimulus,
-environment, artifact, response, response measure. Reference QualityAttribute entities
-where they exist rather than restating them.
--->
-
-| Quality attribute | Scenario | Response measure |
-|---|---|---|
-| Availability | Retrieval service loses its primary index | Degraded answer served within 2s, no error to the caller |
-
-### Principles Realised
-
-<!--
-OPTIONAL FACET. The principles this pattern realises, one line each on HOW.
-Use plain PRN-NNN identifiers. Delete this subsection if none apply.
--->
-
-| Principle | How this pattern realises it |
-|---|---|
-| PRN-NNN Principle name | One-sentence statement |
-
-<!-- deck:slide label="Component View" -->
-
-## Diagram
+## Composition
 
 <!--
 MANDATORY. Every pattern MUST carry a diagram. A pattern with no diagram is not a pattern.
+
+Open with a short paragraph saying what the component view shows, then place the
+image after it: text first, diagram second.
 
 Author ONE draw.io source beside this file, holding the component view on the base layer
 and one layer per scenario. Export to SVG (preferred) or PNG.
@@ -168,8 +146,11 @@ tooltip, link, linkTarget, tags, treeRoot.
 - Box label: line 1 bold "COMP-NNN Official Name"; line 2 the short role in THIS
   pattern. Do not invent names; use the catalogue's official name.
 - Every connector is labelled with what flows and carries an iface_id. No unlabeled arrows.
-- Include a KEY on the canvas explaining colours, shapes and line semantics. A diagram
-  without a key is a primary comprehension failure.
+- A KEY on the canvas explains colours, shapes and line semantics. A diagram without a key
+  is a primary comprehension failure. model emit and model sync draw one for you, in one
+  row along the bottom, naming each kind of box drawn, connections, integration points and
+  participating patterns; sync keeps it at the bottom. A hand-made key (cells whose id
+  starts legend-) is kept instead.
 - Colour by role, and show the same key in a small legend. Your repository's palette
   comes from the `style` section of its binding file; if it has none, any consistent
   scheme works as long as the legend explains it.
@@ -185,7 +166,7 @@ base components. This is a UML communication diagram, which C4 calls a dynamic d
 - Step numbers are contiguous from 1 with no gaps and no duplicates.
 - One scenario per layer. Two overlays on the same boxes collide and destroy readability.
 
-Embed the exported views under ## Diagram and in each scenario:
+Embed the exported views under ## Composition, after its text, and in each scenario:
 
     ![AP-NNN components](./components.svg)
 -->
@@ -228,19 +209,31 @@ tissue that no single pattern owns. Mark which is which in Source.
 
 Write prose beneath this table ONLY for the architecturally significant components, as a
 ### subsection each. Most components need nothing beyond the row.
+
+Kind is physical for an SBB or product, logical for an ABB, local for a role with no
+catalogue entry, and external for a box outside this pattern's scope shown for context.
+The model derives the pattern's abstraction from it.
+
+Group is optional: the role a box plays, which the diagram colours as your binding styles
+it (node_group_<group> in [style]). This repository uses Runtime for the agents,
+consumers and the path a call takes, and Shared control for the platform controls a call
+is checked against; leave it blank for an external box. A logical box in a group is still
+drawn dashed.
 -->
 
-| Building Block | Role in this pattern | Source |
-|---|---|---|
-| COMP-NNN Official Name | What it does here, one clause | AP-NNN / loose |
-| 07 Local role name | A role with no catalogue entry yet | loose |
+| Building Block | Kind | Group | Role in this pattern | Source |
+|---|---|---|---|---|
+| COMP-NNN Official Name | logical | Runtime | What it does here, one clause | AP-NNN / loose |
+| 07 Local role name | local | Runtime | A role with no catalogue entry yet | loose |
 
-<!-- deck:slide label="Interfaces" -->
+<!-- deck:slide label="Connections" -->
 
-## Interfaces
+## Connections
 
 <!--
-RECOMMENDED. Every connector on the component diagram, as a row. This is the section that
+RECOMMENDED. Every connector on the component diagram, as a row. A connection is a
+consumer using an interface its provider offers, so each row names the Consumer before
+the Provider; the interface is the provider's, the connection is the pair. This is the section that
 makes the difference between a picture and an architecture: TOGAF requires interfaces as
 one of the four minimum building-block specification items, and integration points are
 the primary stability risk in any composed design.
@@ -248,20 +241,28 @@ the primary stability risk in any composed design.
 Every row must have a connector on the base layer carrying the matching iface_id, and
 every connector must have a row.
 
-Write Provider and Consumer as the building block's identifier followed by its name, as in
+Write Consumer and Provider as the building block's identifier followed by its name, as in
 Building Blocks: "COMP-NNN Official Name" or "07 Local role name", and the same for Actor
 and Target in each scenario's steps. A bare identifier makes the reader, and every deck
 slide of the table, look the name up. The model reads only the
 leading identifier, so the name costs nothing. scripts/name-endpoints.py fills it in.
 
-Expand to a ### subsection only for interfaces that are externally contracted or carry
+Expand to a ### subsection only for connections whose interface is externally contracted or carry
 non-obvious failure semantics. For those, add: resources provided with syntax and
 semantics, pre- and post-conditions, data types, variability, and rationale.
+
+Consumer integration point and Provider integration point name the interface at each end, the I1, I2 ids of the
+building block's own document, so a line attaches to an integration point rather than to the box, and a
+building block can be replaced by one that realises it (model rename) without rewiring.
+Leave an integration point blank where the building block's document declares none.
+
+Kind is optional: `secondary` for an identity, account-link or audit flow, which the
+diagram draws dashed grey; leave it blank for an invocation or data flow.
 -->
 
-| Interface | Provider | Consumer | Purpose | Protocol | Payload | Sync | Errors and retry | NFRs |
-|---|---|---|---|---|---|---|---|---|
-| IF-01 | COMP-NNN Official Name | 07 Local role name | What flows and why | HTTPS / JSON-RPC | Schema ref | Sync | Timeout 5s, retry 3x on 503, non-retryable on 4xx | p95 200ms, 99.9% |
+| Connection | Consumer | Consumer integration point | Provider | Provider integration point | Purpose | Kind | Protocol | Payload | Sync | Errors and retry | NFRs |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| IF-01 | 07 Local role name | | COMP-NNN Official Name | I1 | What flows and why |  | HTTPS / JSON-RPC | Schema ref | Sync | Timeout 5s, retry 3x on 503, non-retryable on 4xx | p95 200ms, 99.9% |
 
 ## Scenarios
 
@@ -304,7 +305,7 @@ and name. Start is the first step's Actor; Finish is the last step's Actor or Ta
 Uses is OPTIONAL. Delete the column unless this is a composite pattern, one whose steps
 run other patterns' flows. A participation step's Uses names the participating pattern's
 id and scenario key, AP-NNN S1, and stands for that pattern's whole flow: its Actor is
-where the flow enters, its Target where it leaves, both required, and its Interface is
+where the flow enters, its Target where it leaves, both required, and its Connection is
 optional. A role binding may follow the key, participating pattern's box = this
 pattern's box: AP-NNN S1 (02=07). It is how a local box joins across patterns. Write TBD
 and a name for an open participating pattern, not yet written, never with a binding; it
@@ -313,7 +314,7 @@ other step. Check the composition with model composition index.md, and list each
 participating pattern in Patterns Applied.
 -->
 
-| Step | Actor | Target | Action | Interface | Uses |
+| Step | Actor | Target | Action | Connection | Uses |
 |---:|---|---|---|---|---|
 | 1 | COMP-NNN Official Name | 07 Local role name | What happens | IF-01 | |
 | 2 | 07 Local role name | COMP-NNN Official Name | What the participating pattern's flow achieves | | AP-NNN S1 (02=07) |
@@ -325,28 +326,26 @@ Use it for the detail a reader needs and an audience does not.
 -->
 <!-- /deck:skip -->
 
-## Key Concepts
-
-<!-- OPTIONAL FACET. Definitions of the load-bearing terms this pattern
-introduces. Delete if unused. -->
-
-## Standards Applied
-
-<!-- OPTIONAL FACET. The binding standards this pattern mandates
-conformance to. Use plain standard_* identifiers. Delete if none apply. -->
-
-| Standard | What it constrains |
-|---|---|
-| standard_xxx | Conformance requirement |
+<!-- deck:slide label="Controls and Guardrails" -->
 
 ## Controls and Guardrails
 
 <!-- MANDATORY. The enforceable controls this pattern establishes across
-its composed patterns, and where each is enforced. -->
+its composed patterns, and where each is enforced.
 
-| Control | Source Standard/Policy | Enforcement Point |
-|---|---|---|
-| Control statement | standard_xxx / Policy | Build / Release / Runtime |
+Put each control's id alone in Control and its statement in Description. Mix ids as
+Building Blocks mixes them: a catalogued control's id (C-009) or one local to this pattern
+(LC-01, never cited outside it); the mapping is implicit in which it is. Name the boxes and
+connections the control applies to by their ids in Enforcement Point; a row that names
+none applies system-wide. `model sync` draws each as a badge on the diagram's Controls
+layer, and publish composes <stem>-controls.svg; give it a slide before this section, with a
+deck:image tag whose src is ./components-controls.svg, with header="true" and list="Controls and Guardrails" for a strip of control names under it, placed just before this section's
+deck:slide tag, and show it on the page with an image of it between deck:skip tags before
+the table, so the view comes before the table and the slide is not duplicated. -->
+
+| Control | Description | Source Standard/Policy | Enforcement Point |
+|---|---|---|---|
+| LC-01 | Control statement | standard_xxx / Policy | SBB-xxx.x at runtime; IF-01 |
 
 ### Cross-Cutting Concerns
 
@@ -372,18 +371,30 @@ gets abandoned rather than followed.
 | Element | Mandatory or guidance | Permitted deviation and route |
 |---|---|---|
 
-## Decisions
+## Key Concepts
+
+<!-- OPTIONAL FACET. Definitions of the load-bearing terms this pattern
+introduces. Delete if unused. -->
+
+## Standards Applied
+
+<!-- OPTIONAL FACET. The binding standards this pattern mandates
+conformance to. Use plain standard_* identifiers. Delete if none apply. -->
+
+| Standard | What it constrains |
+|---|---|
+| standard_xxx | Conformance requirement |
+
+<!-- deck:slide label="Considerations" -->
+
+## Considerations
 
 <!--
-RECOMMENDED. The decisions this pattern rests on, with the alternative
-rejected in one clause. Link to the ADR rather than restating it; the Decision entity
-already points at this pattern from its side, so this list is a
-convenience for the reader, not a second source of truth.
+RECOMMENDED. What this depends on, by reference only: the considerations (CDN-NNN), including
+risks, and the decisions (ADR-NNNN) this pattern depends on, one line each on why it matters
+here. Each record carries its own state, so never write open or closed here. Never embed a decision table: raise a consideration in the register and cite it, so
+it is declared once and cited everywhere.
 -->
-
-| Decision | What was chosen, and what was rejected |
-|---|---|
-| ADR-XXXX | One clause |
 
 ## Risks and Trade-offs
 

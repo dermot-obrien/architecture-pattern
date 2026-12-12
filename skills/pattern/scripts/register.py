@@ -6,7 +6,7 @@
     python scripts/register.py add ID --name NAME --path FOLDER [--type T] [--status S]
                                       [--summary S] [--url URL] [--set COLUMN=VALUE ...]
     python scripts/register.py check [--fix]
-    python scripts/register.py outdir
+    python scripts/register.py outdir [--type TYPE]
 
     common options: --suite pattern|use-case   whose bindings to read (default pattern)
                     --register FILE            the register, instead of the bound one
@@ -32,8 +32,10 @@ next   prints the next free identifier in PREFIX, or in the idSeries of a patter
        highest number in the register, or in a folder name under patternsRoot and
        outputDir at any depth, plus one, with as many digits as the widest. With none of
        the three bound, every folder in the repository is scanned, with a warning.
-outdir prints the folder new documents go in: outputDir, else the default, patterns/ or
+outdir prints the folder new documents go in: with --type, the type's own outputDir under
+       [suite.pattern.types.<TYPE>], else outputDir, else the default, patterns/ or
        use-cases/ at the repository root, with a note on stderr saying it is the default.
+       A type's outputDir is also searched when numbering that type.
 add    appends one row and refuses an identifier already there. A row is appended,
        never inserted, so two branches that each take the next number both change the
        end of the file and git reports a conflict instead of merging a duplicate.
@@ -135,6 +137,7 @@ class Series:
     def __init__(self, suite, table, binding_file, start=None):
         self.suite = suite
         self.type = suite
+        self.binding_file = binding_file
         self.prefix = str(table.get("idSeries") or SUITES[suite])
         self.output = bound(binding_file, table.get("outputDir"))
         self.output_default = not self.output
@@ -162,15 +165,26 @@ class Series:
         self.folder_re = re.compile(rf"^({re.escape(prefix)}-[0-9]+)(?:-|$)")
         return self
 
-    def of_type(self, name):
-        """This series narrowed to one pattern type's idSeries."""
+    def of_type(self, name, numbered=True):
+        """This series narrowed to one pattern type's idSeries and, when the type binds its
+        own outputDir, to that folder (searched as well as the suite's when numbering)."""
         t = self.types.get(name)
         if t is None:
             raise UsageError(f"'{name}' is not a type bound under [suite.{self.suite}.types]; "
                              f"expected one of {', '.join(sorted(self.types)) or '(none bound)'}")
-        if not t.get("idSeries"):
+        if numbered and not t.get("idSeries"):
             raise UsageError(f"[suite.{self.suite}.types.{name}] has no idSeries to number from")
         s = copy.copy(self)
+        if t.get("outputDir"):
+            s.output = bound(self.binding_file, t["outputDir"])
+            s.output_default = False
+            s.roots = list(self.roots) if not self.whole_repo else []
+            if s.output not in s.roots:
+                s.roots.append(s.output)
+            s.whole_repo = False
+        if not t.get("idSeries"):
+            s.type = name
+            return s
         return s.set_prefix(str(t["idSeries"]), name)
 
     def type_for(self, pid) -> str:
@@ -348,6 +362,8 @@ def cmd_next(a, series, reg):
 
 
 def cmd_outdir(a, series):
+    if getattr(a, "type", None):
+        series = series.of_type(a.type, numbered=False)
     print(series.output)
     if series.output_default:
         exists = "" if os.path.isdir(series.output) else "; it does not exist yet, so create it"
@@ -495,7 +511,9 @@ def main(argv=None) -> int:
                     help="whose [suite.*] bindings to read (default pattern)")
     ap.add_argument("--register", help="the register CSV, instead of the bound one")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("outdir", help="print the folder new documents go in: outputDir, else the default")
+    od = sub.add_parser("outdir", help="print the folder new documents go in: the type's outputDir, "
+                                       "else outputDir, else the default")
+    od.add_argument("--type", help="a pattern type bound under [suite.pattern.types]; its outputDir")
     n = sub.add_parser("next", help="print the next free identifier")
     n.add_argument("prefix", nargs="?", help="the series, default the suite's idSeries")
     n.add_argument("--type", help="a pattern type bound under [suite.pattern.types]; its idSeries")

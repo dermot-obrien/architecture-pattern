@@ -38,8 +38,11 @@ description = """The repository's kinds of pattern, one table each,
 its identifiers), physical (none, some, most or all of its boxes SBBs or products) and
 template (the repository's own template for the type, relative to the binding file, or
 builtin:<name> for one this skill ships, architecture-pattern, reference-architecture,
-solution-design or collaboration; unset, template below, else the shipped one for the type, else
-assets/template.md).
+collaboration, solution-design or solution-architecture; unset, template below, else the shipped one for the type, else
+assets/template.md), and outputDir (the folder new documents of the type go
+in, relative to the binding file; unset, outputDir above. register.py outdir --type <name>
+prints it, and next --type <name> searches it as well as patternsRoot and outputDir, so a
+type such as a solution architecture can live outside the patterns folder).
 A practice that calls a technology-agnostic pattern an architecture pattern and a
 technology-specific one a reference architecture binds both. A document's type is its
 front matter pattern_type, else the type whose idSeries its identifier carries, and
