@@ -6,7 +6,7 @@ Part of the `pattern` skill; [SKILL.md](../SKILL.md) summarises it.
 
 ## Exemplars
 
-[exemplars/](exemplars/README.md) holds two finished patterns, AP-001 Dispatch (an architecture pattern) and RA-001 Components in use (a reference architecture), with their bindings in [exemplars/model.toml](exemplars/model.toml). Compare a new or revised pattern against the one of its type: section order, the Connections table's integration point columns, Building Blocks' kind and group, Risks and Controls and Guardrails with their views, and the walkthrough link.
+[exemplars/](exemplars/README.md) holds two finished patterns, AP-951 Dispatch (an architecture pattern) and RA-951 Components in use (a reference architecture), with their bindings in [exemplars/model.toml](exemplars/model.toml). Compare a new or revised pattern against the one of its type: section order, the Connections table's integration point columns, Building Blocks' kind and group, Risks and Controls and Guardrails with their views, and the walkthrough link.
 
 ## Bindings
 
