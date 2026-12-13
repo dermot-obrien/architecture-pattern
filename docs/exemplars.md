@@ -44,4 +44,4 @@ To check an exemplar agrees with its diagram, from its folder:
 python <skills>/model/bin/model.py validate index.md --against components.drawio
 ```
 
-The exemplars describe an invented task dispatcher; the content is illustrative and the form is what to copy. Links to pages not shipped here are kept as plain text. The architecture skill of [architecture-continuum](https://github.com/dermot-obrien/architecture-continuum) ships the same two pages with the building blocks they use, ABB-002 and SBB-001, as its building-block exemplars.
+The exemplars describe an invented task dispatcher; the content is illustrative and the form is what to copy. Links to pages not shipped here are kept as plain text. The architecture skill of [architecture-continuum](https://github.com/dermot-obrien/architecture-continuum) ships the same two pages with the building blocks they use, ABB-952 and SBB-951, as its building-block exemplars.
