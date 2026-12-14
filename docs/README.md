@@ -15,6 +15,7 @@ Documentation for the `pattern` skill, the `use-case` skill that publishes with 
 | [Commands](commands.md) | Every script and flag in this repository, and the `model` and `markdown-deck` commands a pattern uses |
 | [Troubleshooting](troubleshooting.md) | Each error and warning message, and its fix |
 | [Examples](examples.md) | The worked examples and what each shows |
+| [Exemplars](exemplars.md) | Two finished patterns, an architecture pattern and a reference architecture, to compare your own against: the form section by section, the diagram's groups and integration points, and the bindings to copy |
 | [Use cases](use-cases.md) | The `use-case` skill: what it needs, binding it, writing a use case, adapting the template, its worked example |
 | [Converting](converting.md) | The `convert` skill: turning existing diagrams (draw.io, SVG, PNG) and their notes into architecture patterns, reference architectures, use cases or collaborations, and archiving the originals |
 | [Cross-references](cross-references.md) | The `cross-reference` skill: referring to another catalogue's identifiers, the registers, checks, and the Docusaurus plugins |

@@ -112,15 +112,15 @@ gh skill install dermot-obrien/markdown-deck markdown-deck
 Clone each repository at a release tag and copy its skill folder. This works with any agent; the [quick start](docs/quick-start.md#2-make-a-workspace-and-install-the-three-skills) has the same commands for PowerShell.
 
 ```bash
-git clone --depth 1 --branch pattern--v0.16.0 https://github.com/dermot-obrien/architecture-pattern.git _src/architecture-pattern
-git clone --depth 1 --branch model--v0.12.0 https://github.com/dermot-obrien/diagram-model.git _src/diagram-model
+git clone --depth 1 --branch pattern--v0.16.1 https://github.com/dermot-obrien/architecture-pattern.git _src/architecture-pattern
+git clone --depth 1 --branch model--v0.13.0 https://github.com/dermot-obrien/diagram-model.git _src/diagram-model
 git clone --depth 1 --branch markdown-deck--v0.7.0 https://github.com/dermot-obrien/markdown-deck.git _src/markdown-deck
 mkdir -p .agents/skills
 cp -r _src/architecture-pattern/skills/pattern _src/architecture-pattern/skills/use-case _src/diagram-model/skills/model _src/markdown-deck/skills/markdown-deck .agents/skills/
 rm -rf _src
 ```
 
-Copy into `.claude/skills`, `.cursor/skills`, `.github/skills` or a home directory from the table instead of `.agents/skills` to suit your agent. Release tags are named `<skill>--v<version>`. Every skill a release changes is tagged on the same commit, so the `pattern--v0.16.0` clone also carries use-case 0.4.1, cross-reference 0.3.1, portfolio, draft and convert 0.1.0, and composition, one-pager and domain 0.1.0; copy any of them from `_src/architecture-pattern/skills/` the same way. The three tags above were tested together. Leave out `use-case` if you do not write use cases. For a user-level install, copy into `~/.agents/skills` (or your agent's own) and run the check from any workspace.
+Copy into `.claude/skills`, `.cursor/skills`, `.github/skills` or a home directory from the table instead of `.agents/skills` to suit your agent. Release tags are named `<skill>--v<version>`. Every skill a release changes is tagged on the same commit, so the `pattern--v0.16.1` clone also carries use-case 0.4.1, cross-reference 0.3.1, portfolio, draft and convert 0.1.0, and composition, one-pager and domain 0.1.0; copy any of them from `_src/architecture-pattern/skills/` the same way. The three tags above were tested together. Leave out `use-case` if you do not write use cases. For a user-level install, copy into `~/.agents/skills` (or your agent's own) and run the check from any workspace.
 
 ### VS Code with GitHub Copilot, or Cursor
 

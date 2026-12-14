@@ -2,7 +2,7 @@
 
 # Examples
 
-Every example uses invented identifiers and names, so none can be mistaken for a real catalogue.
+Every example uses invented identifiers and names, so none can be mistaken for a real catalogue. To see what a finished pattern looks like rather than how one feature works, compare against the [exemplars](exemplars.md).
 
 | Example | What it shows | Where |
 |---|---|---|

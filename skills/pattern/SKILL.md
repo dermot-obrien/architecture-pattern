@@ -4,9 +4,9 @@ description: Author an architecture pattern as one Markdown document that is als
 license: CC-BY-4.0 AND Apache-2.0. Content under CC BY 4.0, code under Apache-2.0; see LICENSE and NOTICE.
 compatibility: Python 3.11+ and Node 18+. Requires the `model` skill (diagram-model repository) and the `markdown-deck` skill (markdown-deck repository), installed wherever the agent reads skills. draw.io desktop is optional; without it, views are exported by hand from draw.io desktop or online and stamped. PDF export needs playwright.
 metadata:
-  version: "0.16.0"
+  version: "0.16.1"
   homepage: https://github.com/dermot-obrien/architecture-pattern
-  x-skill-requires: "pkg:generic/dermot-obrien/diagram-model/model ^0.12.0, pkg:generic/dermot-obrien/markdown-deck/markdown-deck ^0.7.0"
+  x-skill-requires: "pkg:generic/dermot-obrien/diagram-model/model ^0.13.0, pkg:generic/dermot-obrien/markdown-deck/markdown-deck ^0.7.0"
   x-derived-from: "https://github.com/dermot-obrien/ai-assisted-architecture/tree/5a1c13860ad5093125afb3c41a82793e084cc0b7/skills/pattern"
 ---
 
@@ -61,7 +61,7 @@ If `doctor` does not list both under `siblings`, stop and tell the user to insta
 
 Every architecture model is a pattern: building blocks, the interfaces between them and the scenarios that walk across them. What a practice calls its kinds of pattern, such as an architecture pattern (technology-agnostic, ABBs), a reference architecture (technology-specific, mainly SBBs) and a solution design (one for one consumer, with tables a design assessment reads), is the repository's to say, in `types`; this skill authors every kind the same way.
 
-Shipped templates: `architecture-pattern`, `reference-architecture`, `solution-design`, `solution-architecture`, `collaboration`; `convert` brings old diagrams in.
+Shipped templates: `architecture-pattern`, `reference-architecture`, `solution-design`, `solution-architecture`, `collaboration`; `convert` brings old diagrams in. Finished pages to compare an architecture pattern or reference architecture against, each with its diagram, risks and controls views, walkthrough and the bindings that read it, are in [references/exemplars/](references/exemplars/README.md): AP-951 Dispatch and RA-951 Components in use. Diagrams are drawn in palette roles; [assets/palette.toml](assets/palette.toml) is the neutral default, and a repository names its own palette file in `[palette] file`.
 
 Patterns differ by semantic type, which has up to three parts:
 

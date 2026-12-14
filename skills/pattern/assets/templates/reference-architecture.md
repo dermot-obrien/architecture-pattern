@@ -24,6 +24,7 @@ provenance:
   origin: ai-generated
   review_state: ai-raw
 ---
+<!-- A finished page in this form: references/exemplars/RA-951-components-in-use/index.md in the pattern skill. -->
 
 # RA-NNN Reference Architecture Name
 

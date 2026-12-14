@@ -29,8 +29,8 @@ PowerShell:
 ```powershell
 New-Item -ItemType Directory pattern-quickstart | Out-Null
 Set-Location pattern-quickstart
-git clone --depth 1 --branch pattern--v0.16.0 https://github.com/dermot-obrien/architecture-pattern.git _src/architecture-pattern
-git clone --depth 1 --branch model--v0.12.0 https://github.com/dermot-obrien/diagram-model.git _src/diagram-model
+git clone --depth 1 --branch pattern--v0.16.1 https://github.com/dermot-obrien/architecture-pattern.git _src/architecture-pattern
+git clone --depth 1 --branch model--v0.13.0 https://github.com/dermot-obrien/diagram-model.git _src/diagram-model
 git clone --depth 1 --branch markdown-deck--v0.7.0 https://github.com/dermot-obrien/markdown-deck.git _src/markdown-deck
 New-Item -ItemType Directory -Force .agents/skills | Out-Null
 Copy-Item -Recurse _src/architecture-pattern/skills/pattern .agents/skills/
@@ -43,8 +43,8 @@ bash:
 
 ```bash
 mkdir pattern-quickstart && cd pattern-quickstart
-git clone --depth 1 --branch pattern--v0.16.0 https://github.com/dermot-obrien/architecture-pattern.git _src/architecture-pattern
-git clone --depth 1 --branch model--v0.12.0 https://github.com/dermot-obrien/diagram-model.git _src/diagram-model
+git clone --depth 1 --branch pattern--v0.16.1 https://github.com/dermot-obrien/architecture-pattern.git _src/architecture-pattern
+git clone --depth 1 --branch model--v0.13.0 https://github.com/dermot-obrien/diagram-model.git _src/diagram-model
 git clone --depth 1 --branch markdown-deck--v0.7.0 https://github.com/dermot-obrien/markdown-deck.git _src/markdown-deck
 mkdir -p .agents/skills
 cp -r _src/architecture-pattern/skills/pattern _src/diagram-model/skills/model _src/markdown-deck/skills/markdown-deck .agents/skills/

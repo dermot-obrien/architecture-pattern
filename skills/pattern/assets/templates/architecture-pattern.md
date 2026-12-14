@@ -18,6 +18,7 @@ provenance:
   origin: ai-generated
   review_state: ai-raw
 ---
+<!-- A finished page in this form: references/exemplars/AP-951-dispatch/index.md in the pattern skill. -->
 
 # AP-NNN Architecture Pattern Name
 

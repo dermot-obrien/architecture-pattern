@@ -1,8 +1,8 @@
 {
   "source": "components.drawio",
-  "sha256": "dde1ae1427b6f446eb46faf3e43b37426c4cf47701aeb1cc3c44419b1111ecb9",
+  "sha256": "7d7004530c6d5092f1c80d77a19c085edb8aed1c01dd73c482944806fafecd90",
   "layers": [
     "Structure"
   ],
-  "note": "Written by model render. A consumer compares sha256 with the source to detect a stale render. Commit it with the image."
+  "note": "Written by model stamp. A consumer compares sha256 with the source to detect a stale render. Commit it with the image."
 }
