@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-14
+
+Needs `model` 0.13.0 or later, for palette roles.
+
 ### Added
 
 - Two exemplars ship in `references/exemplars/`, AP-951 Dispatch and RA-951 Components in use, each with its diagram, risks and controls views and walkthrough, and the bindings that read them. They describe an invented task dispatcher and are drawn in the skill's neutral palette, `assets/palette.toml`, which a repository replaces with its own through `[palette] file`. `SKILL.md`, `references/authoring.md` and the architecture-pattern and reference-architecture templates point to them, and `docs/exemplars.md` walks through the form section by section.
