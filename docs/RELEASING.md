@@ -6,7 +6,7 @@
 
 ## Branches
 
-The repository follows Git Flow. Work merges into `develop` through pull requests, squash merged with the pull request's title as the subject. A release is a pull request from `develop` to `main`, titled `release: ...`, merged with a merge commit, never squashed; the tags go on that merge commit on `main`. `main` is protected: it takes changes only through pull requests.
+The repository is trunk-based. `main` is the only long-lived branch: every change branches from `origin/main` and merges back into `main` through a pull request, squash merged with the pull request's title as the subject. There is no `develop` and no release branch. A release is a pull request into `main` that bumps the versions, titled `release: ...`; the tags go on the commit it makes on `main`. `main` is protected: it takes changes only through pull requests.
 
 ## Version Dependencies
 
@@ -110,7 +110,7 @@ git add -A
 git commit -m "chore: prepare pattern 0.15.0"
 ```
 
-This happens on a branch from `develop`, merged into `develop` by pull request. Then open the release pull request from `develop` to `main` and merge it with a merge commit.
+This happens on a branch from `main`, merged into `main` by the release pull request.
 
 **The version sync checker verifies:**
 - SKILL.md versions match what's in quick-start.md
@@ -120,7 +120,7 @@ This happens on a branch from `develop`, merged into `develop` by pull request. 
 
 ### Step 2: Create and push the tag
 
-Tag the release's merge commit on `main`, one tag for every skill whose version changed, all on the same commit:
+Tag the release's commit on `main`, one tag for every skill whose version changed, all on the same commit:
 
 ```bash
 git fetch origin
@@ -159,7 +159,7 @@ When releasing multiple skills in this repository:
 2. **Tag each skill separately** with its own version
 3. **Test each skill independently** before moving to the next
 
-Example: a release that changes several skills tags each of them on the release's merge commit:
+Example: a release that changes several skills tags each of them on the release's commit:
 
 ```bash
 git fetch origin
