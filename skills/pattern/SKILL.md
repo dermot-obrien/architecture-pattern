@@ -171,6 +171,10 @@ In the scenario's step table, a `Uses` column names on a participation step the 
 
 Read [references/compose.md](references/compose.md) before composing: it has the notation and its grounding in UML 2.5.1 and BPMN 2.0.2, the join rules, the approval gate, and how the diagram's `Participating patterns` regions, the `[+]` marker and the walkthrough's drill-in work.
 
+A scenario step may name the architecture building block it needs in an optional Needs cell, `ABB-NNN`, or leave the cell empty. The context that owns the step is a derived reading, not a column: it is the `part_of` of that block. Where Needs is empty, there is no context to show. Context, platform, layer and solution building block stay derived, as they are on a use case step. `scripts/pack.mjs` reads a step that way when it is given the block's `part_of`.
+
+A scenario may name the use case scenario it realises, on its own line before the steps table: `Follows: UC-NNN/S1`. `python <skills>/pattern/scripts/scenario.py check <index.md>` warns when a step's Needs block is not among the building blocks that use case scenario names. When Follows is absent, or that scenario names no blocks, the check stays silent. `scenario.py read` prints each step's Needs and, where the block's document is passed with `--blocks`, the context derived from it.
+
 A participating pattern is a building block of the composing pattern, at system grain, beside its ABBs and SBBs. Say how it is held in a third column of Patterns Applied, **Aggregation**: `shared` when its building blocks are instances owned and approved elsewhere, such as a governed ingress every agent route uses, or `composite` when this pattern deploys them. Draw in the composing pattern only the boxes its own scenarios touch, and reach the participating pattern only through its Start and Finish boxes and their ports.
 
 ### 7. Ports, and replacing a building block

@@ -36,8 +36,8 @@
     {
       "name": "use-case",
       "path": "skills/use-case",
-      "version": "0.5.0",
-      "purl": "pkg:generic/dermot-obrien/architecture-pattern/use-case@0.5.0",
+      "version": "0.6.0",
+      "purl": "pkg:generic/dermot-obrien/architecture-pattern/use-case@0.6.0",
       "requires": [
         { "purl": "pkg:generic/dermot-obrien/architecture-pattern/pattern", "range": "^0.16.0" },
         { "purl": "pkg:generic/dermot-obrien/diagram-model/model", "range": "^0.9.0" },
@@ -64,7 +64,7 @@
         },
         {
           "purl": "pkg:generic/dermot-obrien/architecture-pattern/use-case",
-          "range": "^0.4.0 || ^0.5.0"
+          "range": "^0.4.0 || ^0.5.0 || ^0.6.0"
         },
         {
           "purl": "pkg:generic/dermot-obrien/diagram-model/model",
@@ -102,7 +102,7 @@
       "purl": "pkg:generic/dermot-obrien/architecture-pattern/portfolio@0.1.0",
       "requires": [
         { "purl": "pkg:generic/dermot-obrien/architecture-pattern/pattern", "range": "^0.16.0" },
-        { "purl": "pkg:generic/dermot-obrien/architecture-pattern/use-case", "range": "^0.4.0 || ^0.5.0" }
+        { "purl": "pkg:generic/dermot-obrien/architecture-pattern/use-case", "range": "^0.4.0 || ^0.5.0 || ^0.6.0" }
       ],
       "check": {
         "command": [

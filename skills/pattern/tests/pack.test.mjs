@@ -2,7 +2,7 @@
 // node --test tests/pack.test.mjs   (marked and gray-matter from the workspace)
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {blockSummary, packPlan, participatingPatterns, summaryPageHtml, usageOf} from '../scripts/pack.mjs';
+import {blockSummary, packPlan, participatingPatterns, readPattern, summaryPageHtml, usageOf} from '../scripts/pack.mjs';
 
 const RA = `---
 title: RA-901 Example
@@ -59,6 +59,38 @@ title: RA-902 Shared ingress
 | SBB-018.2 Gateway | Routes | Required |
 | ABB-024 Identity Provider | Tokens | Required |
 `;
+
+test('a step shows the context of its Needs block, and an empty Needs has none', () => {
+  const md = `---
+id: AP-001
+---
+# AP-001 Take an order
+
+## Scenarios
+
+### S1 Take an order
+
+Follows: UC-001/S1
+
+| Step | Actor | Target | Action | Connection | Needs |
+|---:|---|---|---|---|---|
+| 1 | ABB-001 Orders | ABB-002 Ledger | records | IF-01 | ABB-001 |
+| 2 | ABB-002 Ledger | ABB-001 Orders | confirms | IF-01 | |
+`;
+  const pattern = readPattern(md, {blocks: {'ABB-001': {part_of: 'BC-004'}}});
+  assert.equal(pattern.scenarios[0].follows, 'UC-001/S1');
+  assert.equal(pattern.scenarios[0].steps[0].needs, 'ABB-001');
+  assert.equal(pattern.scenarios[0].steps[0].context, 'BC-004');
+  assert.equal(pattern.scenarios[0].steps[1].needs, undefined);
+  assert.equal(pattern.scenarios[0].steps[1].context, undefined);
+});
+
+test('a scenario table without Needs still reads, and has no context', () => {
+  const pattern = readPattern(RA);
+  assert.equal(pattern.scenarios[0].follows, undefined);
+  assert.equal(pattern.scenarios[0].steps[0].needs, undefined);
+  assert.equal(pattern.scenarios[0].steps[0].context, undefined);
+});
 
 test('participating patterns come from Uses cells, with aggregation from Patterns Applied', () => {
   const [p] = participatingPatterns(RA);

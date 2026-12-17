@@ -7,6 +7,7 @@
 ### Changed
 
 - An architecture pattern or a reference architecture is drafted into the template's Connections table, and the component view is placed under Composition when the template has no Diagram section. A document that still has an Interfaces table is read the same way.
+- A use case's front matter may name `value_stream` and `value_stream_stage`. The reader records each when it is present and leaves a document that omits them unchanged. A draft writes a value only when the source named it.
 
 ## [0.1.0] - 2026-10-18
 

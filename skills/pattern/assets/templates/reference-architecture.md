@@ -322,10 +322,22 @@ say so in an optional Patterns Applied table, | Pattern | Role in this reference
 architecture | Aggregation |, with composite in Aggregation.
 -->
 
-| Step | Actor | Target | Action | Connection | Uses |
-|---:|---|---|---|---|---|
-| 1 | COMP-NNN Official Name | 07 Local role name | What happens | IF-01 | |
-| 2 | 07 Local role name | COMP-NNN Official Name | What the participating pattern's flow achieves | | AP-NNN S1 (02=07) |
+<!--
+Needs is optional. A cell is the architecture building block that step needs, ABB-NNN,
+or empty when the step names no block yet. The context that owns the step is not a
+column. It is the part_of of the block in Needs. Where Needs is empty, there is no
+context to show.
+
+Follows is optional. On its own line before this table, UC-NNN/S1 names the use case
+scenario this scenario realises. python scripts/scenario.py check warns when a step's
+Needs block is not among the building blocks that use case scenario names. When Follows
+is absent, or that scenario names no blocks, the check stays silent.
+-->
+
+| Step | Actor | Target | Action | Connection | Uses | Needs |
+|---:|---|---|---|---|---|---|
+| 1 | COMP-NNN Official Name | 07 Local role name | What happens | IF-01 | | |
+| 2 | 07 Local role name | COMP-NNN Official Name | What the participating pattern's flow achieves | | AP-NNN S1 (02=07) | |
 
 <!-- deck:skip -->
 <!--

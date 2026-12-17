@@ -2,6 +2,13 @@
 
 # Changelog
 
+## [0.6.0] - 2026-12-17
+
+### Added
+
+- Optional front matter `value_stream` and `value_stream_stage`. A use case may name the value stream it sits on and the stage of that stream. The reader accepts each when it is present and ignores a document that omits either or both.
+- A lean canvas, `lean-canvas.html`, written beside a use case when it is published. One page, generated from the document: who it is for, the value stream stage, the steps, and the building block each step needs. A capability area canvas is not part of this skill: it has no capability-area document.
+
 ## [0.5.0] - 2026-12-17
 
 ### Added

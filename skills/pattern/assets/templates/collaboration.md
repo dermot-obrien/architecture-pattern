@@ -92,9 +92,21 @@ Step through them in the [animated scenario walkthrough](./scenarios.html).
 
 ### S1 Scenario name
 
-| Step | Actor | Target | Action | Interface |
-|---:|---|---|---|---|
-| 1 | 01 Participant name | 02 Another participant | What happens | IF-01 |
+<!--
+Needs is optional. A cell is the architecture building block that step needs, ABB-NNN,
+or empty when the step names no block yet. The context that owns the step is not a
+column. It is the part_of of the block in Needs. Where Needs is empty, there is no
+context to show.
+
+Follows is optional. On its own line before this table, UC-NNN/S1 names the use case
+scenario this scenario realises. python scripts/scenario.py check warns when a step's
+Needs block is not among the building blocks that use case scenario names. When Follows
+is absent, or that scenario names no blocks, the check stays silent.
+-->
+
+| Step | Actor | Target | Action | Interface | Needs |
+|---:|---|---|---|---|---|
+| 1 | 01 Participant name | 02 Another participant | What happens | IF-01 | |
 
 ## Agreements
 

@@ -35,6 +35,14 @@ MERMAID_MSG = re.compile(r"^\s*([\w .()&/'-]+?)\s*(-{1,2}>>|-{1,2}>|-{1,2}x|-{1,
 MERMAID_PART = re.compile(r"^\s*(participant|actor)\s+(\S+)(?:\s+as\s+(.+))?\s*$", re.I)
 
 
+def _plain(value: str) -> str:
+    """A front matter scalar, without a trailing comment. Empty means the field was omitted."""
+    value = (value or "").strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        return value[1:-1].strip()
+    return value.split(" #", 1)[0].strip()
+
+
 def front_matter(text) -> tuple:
     m = re.match(r"---\r?\n(.*?)\r?\n---\r?\n?", text, re.S)
     if not m:
@@ -257,6 +265,11 @@ def apply(u, text, source="") -> dict:
     for k in ("pattern_type", "document_type", "type"):
         if meta.get(k):
             u["signals"]["declared_type"] = meta[k]
+    # Optional. A document that omits either, or both, is read as before.
+    for k in ("value_stream", "value_stream_stage"):
+        val = _plain(meta.get(k, ""))
+        if val:
+            u[k] = val
     words = u["signals"].setdefault("words", [])
 
     # The summary: the paragraphs before the first subheading below the title.

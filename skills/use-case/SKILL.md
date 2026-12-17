@@ -4,7 +4,7 @@ description: Author a use case as one Markdown document that is also the model a
 license: CC-BY-4.0 AND Apache-2.0. Content under CC BY 4.0, code under Apache-2.0; see LICENSE and NOTICE.
 compatibility: Python 3.11+ and Node 18+. Requires the `pattern` skill (this repository), the `model` skill (diagram-model repository) and the `markdown-deck` skill (markdown-deck repository), installed wherever the agent reads skills. draw.io desktop is optional; without it, views are exported by hand and stamped. PDF export needs playwright.
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
   homepage: https://github.com/dermot-obrien/architecture-pattern
   x-skill-requires: "pkg:generic/dermot-obrien/architecture-pattern/pattern ^0.16.0, pkg:generic/dermot-obrien/diagram-model/model ^0.9.0, pkg:generic/dermot-obrien/markdown-deck/markdown-deck ^0.6.0"
 ---
@@ -18,6 +18,8 @@ A use case says what a solution does for someone and what it needs, before anyon
 The terms follow UML and the Unified Process. A use case is a set of behaviours that gives an actor an observable result of value. A scenario is one path through it: S1 is the main success scenario, and S2 onwards are alternative or extension scenarios. A use case has scenarios; a scenario is never a smaller use case. Formality, in Cockburn's sense of brief, casual or fully dressed, says how much of the template is filled in, not whether the use case is endorsed. The definitions, and the sources they come from, are in [references/terms.md](references/terms.md).
 
 Each step names the architecture building block it needs. In the scenario step table that column is Needs: `ABB-NNN`, or empty when the step names no block yet. Context, platform, layer and solution building block are read from that block and are not columns. The context is that block's `part_of`, the platform is the one whose `contains_bounded_contexts` includes that context, the layer is that platform's layer, and the solution building blocks are those whose `realises` lists the block. The same value is the continuum front matter `steps[].needs` for that scenario and step number (S1 is the main success scenario). Where a step has no block yet, Needs is left blank and there is no steps entry. A table without a Needs column stays valid.
+
+A use case may name the value stream it sits on, and the stage of that stream, in its front matter. Both are optional. `value_stream` is the stream's identifier, such as `VS-NNN`, and `value_stream_stage` is the stage. The reader accepts each when it is present and ignores a document that omits either or both. Do not invent a stream or a stage to fill them.
 
 ## Local and endorsed use cases
 
@@ -127,7 +129,7 @@ Arrange the generated grid in draw.io and save; from then on use `model sync ind
 python <pattern>/scripts/publish.py <use case folder>
 ```
 
-It renders `components.svg`, builds the animated walkthrough `scenarios.html` of S1 and S2, and builds `dist/<name>/deck.html` and `deck.pdf` from the template's deck tags. Every flag the pattern skill documents applies: `--render never` on a machine without draw.io, `--no-deck` for a site build that builds its own decks, `--recursive` over a folder of use cases.
+It renders `components.svg`, builds the animated walkthrough `scenarios.html` of S1 and S2, writes `lean-canvas.html` beside the document (or `<stem>-lean-canvas.html` when the document is not `index.md`), and builds `dist/<name>/deck.html` and `deck.pdf` from the template's deck tags. The lean canvas is one page generated from this document: who it is for (the header table's Consumer, or the first actor), the value stream and its stage, the steps, and the building block each step needs. A slot the document leaves empty says it is not named. There is no capability area canvas: this skill has no capability-area document. Every flag the pattern skill documents applies: `--render never` on a machine without draw.io, `--no-deck` for a site build that builds its own decks, `--recursive` over a folder of use cases. `--no-deck` still writes the lean canvas.
 
 ### 4. Endorse a local use case
 

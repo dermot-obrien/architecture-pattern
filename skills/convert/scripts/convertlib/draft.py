@@ -367,6 +367,12 @@ def front_matter(lines, u, ident, type_name, profile, sources, today):
         fm = set_key(fm, "references", ["references: []"])
     if any(re.match(r"^sidebar_label\s*:", ln) for ln in fm):
         fm = set_key(fm, "sidebar_label", [f"sidebar_label: \"{u['name']}\""])
+    # Optional on a use case. Written only when the source named them, so a draft does
+    # not invent a value stream or a stage. A template line left empty stays empty.
+    for key in ("value_stream", "value_stream_stage"):
+        val = str(u.get(key) or "").strip()
+        if val:
+            fm = set_key(fm, key, [f"{key}: {val}"])
     fm = set_key(fm, "model", ["model:", "  diagram: components.drawio"])
     kind = "pattern" if profile["suite"] == "pattern" else "use-case"
     head = signature(kind, ident, u["name"], type_name, scope_of(u))

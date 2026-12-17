@@ -97,8 +97,11 @@ def test_every_template_takes_the_tables(type_name):
     if type_name == "use-case":
         assert "| Step | Actor | Target | Action | Interface | Needs |" in scen
         assert "| 1 | 01 Order API | ABB-012 Order Store | stores it | IF-01 |  |" in scen
+    elif type_name == "collaboration":
+        assert "| Step | Actor | Target | Action | Interface | Needs |" in scen
+        assert "| 1 | 01 Order API | ABB-012 Order Store | stores it | IF-01 |  |" in scen
     else:
-        assert "| Needs |" not in scen
+        assert "| Needs |" in scen
     assert "Scenario name" not in scen
     assert "Orders are taken once and priced once." in out
     view = section(out, "Diagram") or section(out, "Composition")
@@ -120,6 +123,8 @@ def test_every_template_takes_the_tables(type_name):
     else:
         assert fm.lstrip().startswith("kind: use-case")
         assert "document_type: use-case" in fm and "<ID>" not in out
+        assert "value_stream:" in fm and "value_stream_stage:" in fm
+        assert "VS-" not in fm
     # Each signature key once, whatever the template carried.
     for key in ("kind", "pattern_type", "status", "provenance"):
         assert len(re.findall(rf"^{key}:", fm, re.M)) <= 1
@@ -160,6 +165,17 @@ def test_model_toml_reads_and_covers_the_prefixes():
 
 def test_folder_name():
     assert draft.folder_name("AP-001", "Order Intake: v2!") == "AP-001-order-intake-v2"
+
+
+def test_a_named_value_stream_is_written_and_an_unnamed_one_is_not_invented():
+    u = draft.assign_ids(sample())
+    u["value_stream"] = "VS-004"
+    u["value_stream_stage"] = "Quote"
+    out = draft.render(template("use-case"), u, "UC-004", "use-case", [], "2026-01-02")
+    fm = out.split("---", 2)[1]
+    assert "value_stream: VS-004" in fm and "value_stream_stage: Quote" in fm
+    plain = draft.render(template("use-case"), draft.assign_ids(sample()), "UC-004", "use-case", [], "2026-01-02")
+    assert "VS-" not in plain.split("---", 2)[1]
 
 
 def test_a_scope_the_unit_sets_is_kept():
