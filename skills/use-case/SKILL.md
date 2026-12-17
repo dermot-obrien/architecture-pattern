@@ -4,7 +4,7 @@ description: Author a use case as one Markdown document that is also the model a
 license: CC-BY-4.0 AND Apache-2.0. Content under CC BY 4.0, code under Apache-2.0; see LICENSE and NOTICE.
 compatibility: Python 3.11+ and Node 18+. Requires the `pattern` skill (this repository), the `model` skill (diagram-model repository) and the `markdown-deck` skill (markdown-deck repository), installed wherever the agent reads skills. draw.io desktop is optional; without it, views are exported by hand and stamped. PDF export needs playwright.
 metadata:
-  version: "0.4.1"
+  version: "0.5.0"
   homepage: https://github.com/dermot-obrien/architecture-pattern
   x-skill-requires: "pkg:generic/dermot-obrien/architecture-pattern/pattern ^0.16.0, pkg:generic/dermot-obrien/diagram-model/model ^0.9.0, pkg:generic/dermot-obrien/markdown-deck/markdown-deck ^0.6.0"
 ---
@@ -16,6 +16,8 @@ A use case says what a solution does for someone and what it needs, before anyon
 ## Use cases and scenarios
 
 The terms follow UML and the Unified Process. A use case is a set of behaviours that gives an actor an observable result of value. A scenario is one path through it: S1 is the main success scenario, and S2 onwards are alternative or extension scenarios. A use case has scenarios; a scenario is never a smaller use case. Formality, in Cockburn's sense of brief, casual or fully dressed, says how much of the template is filled in, not whether the use case is endorsed. The definitions, and the sources they come from, are in [references/terms.md](references/terms.md).
+
+Each step names the architecture building block it needs. In the scenario step table that column is Needs: `ABB-NNN`, or empty when the step names no block yet. Context, platform, layer and solution building block are read from that block and are not columns. The context is that block's `part_of`, the platform is the one whose `contains_bounded_contexts` includes that context, the layer is that platform's layer, and the solution building blocks are those whose `realises` lists the block. The same value is the continuum front matter `steps[].needs` for that scenario and step number (S1 is the main success scenario). Where a step has no block yet, Needs is left blank and there is no steps entry. A table without a Needs column stays valid.
 
 ## Local and endorsed use cases
 
@@ -106,7 +108,7 @@ Decide local or endorsed first (above). For a local use case, find the container
 1. The solution in one sentence: [who] uses [what] to [do what], so that [outcome]; the problem today; what is different afterwards. If it will not fit one sentence, it is two use cases.
 2. Participants, five to eight, each with a kind. Write each as the identifier followed by the name (`01 Architect`).
 3. Interactions: every real call or handover between participants, each with a purpose short enough to be an arrow label.
-4. S1, the main success scenario, five to eight steps over those interactions. Add `S2` only for a materially different path, such as a set-up or an exception that changes who acts.
+4. S1, the main success scenario, five to eight steps over those interactions. Each step's Needs cell is the architecture building block that step needs (`ABB-NNN`), or empty when the step names no block yet. Add `S2` only for a materially different path, such as a set-up or an exception that changes who acts.
 5. What it returns, Scope (first version, later, out), Data it needs, Systems it reads or acts on, Dependencies and Measures.
 6. Risks and assumptions and Open decisions, which are the residue of everything above, then the Next step.
 

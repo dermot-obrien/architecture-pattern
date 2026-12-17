@@ -263,6 +263,8 @@ def step_rows(u, sc, header) -> list:
     rows = []
     si, ai, ti = _col(header, "step"), _col(header, "actor"), _col(header, "target")
     xi, ii = _col(header, "action"), _col(header, "connection", "interface")
+    # Needs is optional. A template without the column is written as before.
+    ni = _col(header, "needs")
     for st in sc["steps"]:
         r = [""] * len(header)
         if si is not None:
@@ -275,6 +277,8 @@ def step_rows(u, sc, header) -> list:
             r[xi] = st.get("action") or "TBD"
         if ii is not None:
             r[ii] = link_id(u, st.get("link", ""))
+        if ni is not None:
+            r[ni] = st.get("needs") or ""
         rows.append(r)
     return rows
 

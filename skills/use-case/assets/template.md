@@ -104,17 +104,25 @@ only for a materially different path, such as an extension that changes who acts
 setting the solution up. Branches and failures belong
 in a sequence diagram; say so in one line under the flow. Link the walkthrough that
 model animate writes: Step through the flows in the [animated walkthrough](./scenarios.html).
+Needs is the architecture building block that step needs. A cell is ABB-NNN, or empty
+when the step names no block yet. Context, platform, layer and solution building block
+are read from that block and are not columns. The context is that block's part_of, the
+platform is the one whose contains_bounded_contexts includes that context, the layer is
+that platform's layer, and the solution building blocks are those whose realises lists
+the block. The same value is the continuum front matter steps[].needs for that scenario
+and step number (S1 is the main success scenario). Where a step has no block yet, Needs
+is left blank and there is no steps entry.
 -->
 
 <!-- deck:html src="./scenarios.html" title="The flow" header="true" -->
 
 ### S1 Main success scenario
 
-| Step | Actor | Target | Action | Interface |
-|---|---|---|---|---|
-| 1 | 01 Actor name | 02 Solution part | asks | IF-01 |
-| 2 | 02 Solution part | 03 Product or system | fetches what it needs | IF-02 |
-| 3 | 02 Solution part | 01 Actor name | answers | IF-01 |
+| Step | Actor | Target | Action | Interface | Needs |
+|---|---|---|---|---|---|
+| 1 | 01 Actor name | 02 Solution part | asks | IF-01 | |
+| 2 | 02 Solution part | 03 Product or system | fetches what it needs | IF-02 | |
+| 3 | 02 Solution part | 01 Actor name | answers | IF-01 | |
 
 <!-- deck:slide label="What it returns" -->
 

@@ -119,3 +119,14 @@ def test_steps_table():
     u = unit_of("A", "B", links=[("A", "B", "x")])
     text.apply(u, "## Flow\n\n| Step | From | To | Action |\n|---|---|---|---|\n| 1 | A | B | sends |\n")
     assert steps(u) == [("A", "B", "sends")]
+    assert "needs" not in u["scenarios"][0]["steps"][0]
+
+
+def test_steps_table_reads_needs_by_header_and_keeps_interface():
+    u = unit_of("A", "B", links=[("A", "B", "x")])
+    text.apply(u, "## Flow\n\n| Step | Actor | Target | Action | Interface | Needs |\n"
+                  "|---|---|---|---|---|---|\n| 1 | A | B | sends | IF-01 | ABB-001 |\n")
+    st = u["scenarios"][0]["steps"][0]
+    assert steps(u) == [("A", "B", "sends")]
+    assert st["needs"] == "ABB-001"
+    assert st["link"]
