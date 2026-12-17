@@ -215,11 +215,16 @@ def table_scenario(u, header, rows, name):
     ai = _col(header, "actor", "from", "who", "source")
     ti = _col(header, "target", "to", "receiver", "destination")
     di = _col(header, "action", "what", "description", "message", "happens")
+    # Needs is optional. A table without the column is read as before. The column is
+    # found by its header, so Interface stays where it is.
+    ni = _col(header, "needs")
     if si is None or di is None:
         return None
     raw = []
+    padded = []
     for r in rows:
         r = r + [""] * (len(header) - len(r))
+        padded.append(r)
         action = _clean(r[di])
         if ai is not None and ti is not None:
             ba, bb = _exact_box(u, r[ai]), _exact_box(u, r[ti])
@@ -228,7 +233,11 @@ def table_scenario(u, header, rows, name):
         else:
             actor, target, why = _step_from_text(u, action)
             raw.append((actor, target, action, why))
-    return {"key": "", "name": name, "from": "text: steps table", "steps": _finish_steps(u, raw)}
+    steps = _finish_steps(u, raw)
+    if ni is not None:
+        for st, r in zip(steps, padded):
+            st["needs"] = _clean(r[ni])
+    return {"key": "", "name": name, "from": "text: steps table", "steps": steps}
 
 
 # ------------------------------------------------------------------ applying

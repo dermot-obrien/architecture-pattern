@@ -94,6 +94,11 @@ def test_every_template_takes_the_tables(type_name):
     scen = section(out, "Scenarios")
     assert "### S1 Take an order" in scen
     assert "| 1 | 01 Order API | ABB-012 Order Store | stores it | IF-01 |" in scen
+    if type_name == "use-case":
+        assert "| Step | Actor | Target | Action | Interface | Needs |" in scen
+        assert "| 1 | 01 Order API | ABB-012 Order Store | stores it | IF-01 |  |" in scen
+    else:
+        assert "| Needs |" not in scen
     assert "Scenario name" not in scen
     assert "Orders are taken once and priced once." in out
     view = section(out, "Diagram") or section(out, "Composition")

@@ -2,6 +2,12 @@
 
 # Changelog
 
+## [0.5.0] - 2026-12-17
+
+### Added
+
+- An optional Needs column on the scenario step table. A cell is the architecture building block that step needs (`ABB-NNN`), or empty when the step names no block yet. Context, platform, layer and solution building block are read from that block and are not columns: the context is that block's `part_of`, the platform is the one whose `contains_bounded_contexts` includes that context, the layer is that platform's layer, and the solution building blocks are those whose `realises` lists the block. The same value is the continuum front matter `steps[].needs` for that scenario and step number (S1 is the main success scenario). A table without a Needs column stays valid.
+
 ## [0.4.1] - 2026-10-28
 
 ### Changed
