@@ -8,6 +8,11 @@ last_modified: 2026-10-01
 author: "<your name>"
 realised_by: []            # optional: the architecture patterns (AP-NNN), reference architectures (RA-NNN) and solution designs (SD-NNN) that design it
 former_ids: []             # on endorsement: the local id it had, such as EP-12-UC1
+# Optional. The value stream this use case sits on, and the stage of that stream.
+# value_stream is the stream's identifier (VS-NNN). value_stream_stage is the stage.
+# Delete either line, or both. A document that omits them stays valid.
+value_stream:
+value_stream_stage:
 model:
   diagram: components.drawio
 provenance:

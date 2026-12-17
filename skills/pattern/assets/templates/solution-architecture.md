@@ -147,10 +147,22 @@ Step through them in the [animated scenario walkthrough](./scenarios.html).
 
 <!-- One sentence on what this scenario proves. -->
 
-| Step | Actor | Target | Action | Connection | Uses |
-|---:|---|---|---|---|---|
-| 1 | SBB-NNN Official Name | SBB-MMM Official Name | What happens | IF-01 | |
-| 2 | SBB-MMM Official Name | SBB-NNN Official Name | What the RA's flow achieves | | RA-NNN S2 |
+<!--
+Needs is optional. A cell is the architecture building block that step needs, ABB-NNN,
+or empty when the step names no block yet. The context that owns the step is not a
+column. It is the part_of of the block in Needs. Where Needs is empty, there is no
+context to show.
+
+Follows is optional. On its own line before this table, UC-NNN/S1 names the use case
+scenario this scenario realises. python scripts/scenario.py check warns when a step's
+Needs block is not among the building blocks that use case scenario names. When Follows
+is absent, or that scenario names no blocks, the check stays silent.
+-->
+
+| Step | Actor | Target | Action | Connection | Uses | Needs |
+|---:|---|---|---|---|---|---|
+| 1 | SBB-NNN Official Name | SBB-MMM Official Name | What happens | IF-01 | | |
+| 2 | SBB-MMM Official Name | SBB-NNN Official Name | What the RA's flow achieves | | RA-NNN S2 | |
 
 <!-- deck:slide label="Conformance" -->
 

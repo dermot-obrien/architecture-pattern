@@ -18,6 +18,12 @@ Per model, written beside the document:
                             scenarios (<stem>-scenarios.html beside a document not
                             named index.md); built before the deck, so a deck:html
                             slide that embeds it is current
+    lean-canvas.html        for a use case only: one page of who it is for, the value
+                            stream stage, the steps, and the building block each step
+                            needs (<stem>-lean-canvas.html when the document is not
+                            index.md). Generated from the document. A capability area
+                            canvas is not written: this skill has no capability-area
+                            document.
     <stem>-s1.svg, ...      one static image per scenario, only with --scenario-images
     <stem>-controls.svg     the controls view, when the diagram has a Controls layer: the
                             structure with its control badges and a system-wide strip,
@@ -51,6 +57,7 @@ Exit codes: 0 all published, 1 a model failed or was skipped, 2 usage, 3 missing
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import os
@@ -206,10 +213,49 @@ def regions_layer(diagram):
         return False
 
 
+def _module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _declares_use_case(doc) -> bool:
+    with open(doc, encoding="utf-8") as handle:
+        head = handle.read(4000)
+    return "kind: use-case" in head or "document_type: use-case" in head
+
+
+def side_notes(doc, dry_run):
+    """Scenario warnings, and the use case lean canvas publish already knows how to emit.
+
+    Warnings do not fail the publish. A use case with the use-case skill installed gets
+    lean-canvas.html beside it. A pattern, and a document that is not a use case, gets
+    neither page.
+    """
+    if not os.path.isfile(doc):
+        return [], True
+    notes, ok = [], True
+    scenario = _module("pattern_scenario", os.path.join(HERE, "scenario.py"))
+    for line in scenario.check_file(doc):
+        notes.append(f"scenario  {line}")
+    canvas_path = find_skill("use-case", "scripts/lean_canvas.py")
+    if not os.path.isfile(canvas_path):
+        if _declares_use_case(doc):
+            notes.append("lean canvas skipped: the use-case skill is not installed")
+            ok = False
+        return notes, ok
+    name = _module("use_case_lean_canvas", canvas_path).write(doc, dry_run=dry_run)
+    if name:
+        notes.append(("would write " if dry_run else "wrote ") + name)
+    return notes, ok
+
+
 def publish(entry, theme, pdf, dry_run, thumbnails=False, scenario_images=False, animate=True,
             deck=True, render="auto", has_drawio=True, regions=True):
     """Render one model's views, animate its scenarios and build its deck. Returns (ok, notes)."""
-    notes, ok = [], True
+    extra, extra_ok = side_notes(entry["doc"], dry_run)
+    notes, ok = list(extra), extra_ok
     docdir = os.path.dirname(entry["doc"])
 
     # A bare identifier in an interface's Provider or Consumer reaches the deck as it is.

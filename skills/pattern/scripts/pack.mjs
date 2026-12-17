@@ -90,13 +90,45 @@ const get = (row, ...names) => {
   return '';
 };
 
+const ABB_ID = /^\s*\[?(ABB-\d{3})\b/;
+
+// Needs is optional and found by its header. A table without the column, and an empty
+// cell, name no block.
+function needsOf(cell) {
+  const m = cellText(cell).match(ABB_ID);
+  return m ? m[1] : '';
+}
+
+// The context that owns a step is the part_of of the block in Needs. It is not a column.
+// An empty Needs has no context to show, and a block this reading was not given has none
+// either: nothing is invented. blocks maps an id to {part_of}, to a part_of id, or to
+// the block's own markdown.
+function contextOf(needs, blocks) {
+  if (!needs || !blocks) return '';
+  const block = blocks[needs];
+  if (!block) return '';
+  if (typeof block === 'string') {
+    if (block.trimStart().startsWith('---')) {
+      const part = matter(block).data?.part_of;
+      return part ? String(part).trim() : '';
+    }
+    return block.includes('\n') ? '' : block.trim();
+  }
+  return block.part_of ? String(block.part_of).trim() : '';
+}
+
+function followsOf(body) {
+  const m = String(body || '').match(/^\s*Follows:\s*(\S+)\s*$/im);
+  return m ? m[1] : '';
+}
+
 const leadingId = (text, re = BLOCK_ID) => {
   const m = cellText(text).match(re) || cellText(text).match(LOCAL_ID);
   return m ? m[1] : '';
 };
 
 // The pattern's tables, read the way the model skill reads them.
-export function readPattern(markdown, {blockId = BLOCK_ID} = {}) {
+export function readPattern(markdown, {blockId = BLOCK_ID, blocks: knownBlocks = {}} = {}) {
   const fm = matter(markdown).data || {};
   const rowsOf = (title) => {
     const s = sectionWithin(markdown, title);
@@ -120,15 +152,28 @@ export function readPattern(markdown, {blockId = BLOCK_ID} = {}) {
     for (const s of sections(`## Scenarios\n${scen.body}`).slice(1)) {
       const m = s.title.match(/^(S\d+)\b[\s:.-]*(.*)$/);
       if (!m) continue;
-      const steps = tables(s.body).flat().map((row) => ({
-        step: cellText(get(row, 'Step')),
-        actor: leadingId(get(row, 'Actor'), blockId), actorText: cellText(get(row, 'Actor')),
-        target: leadingId(get(row, 'Target'), blockId), targetText: cellText(get(row, 'Target')),
-        action: cellText(get(row, 'Action')),
-        connection: cellText(get(row, 'Connection', 'Interface')),
-        uses: cellText(get(row, 'Uses')),
-      })).filter((st) => st.step);
-      scenarios.push({key: m[1], name: m[2], steps});
+      const follows = followsOf(s.body);
+      const steps = tables(s.body).flat().map((row) => {
+        const step = {
+          step: cellText(get(row, 'Step')),
+          actor: leadingId(get(row, 'Actor'), blockId), actorText: cellText(get(row, 'Actor')),
+          target: leadingId(get(row, 'Target'), blockId), targetText: cellText(get(row, 'Target')),
+          action: cellText(get(row, 'Action')),
+          connection: cellText(get(row, 'Connection', 'Interface')),
+          uses: cellText(get(row, 'Uses')),
+        };
+        // Context is derived, and only when Needs names a block. An empty cell adds neither.
+        const needs = needsOf(get(row, 'Needs'));
+        if (needs) {
+          step.needs = needs;
+          const context = contextOf(needs, knownBlocks);
+          if (context) step.context = context;
+        }
+        return step;
+      }).filter((st) => st.step);
+      const scenario = {key: m[1], name: m[2], steps};
+      if (follows) scenario.follows = follows;
+      scenarios.push(scenario);
     }
   }
   const controls = rowsOf(['Controls and Guardrails', 'Controls']).map((row) => ({

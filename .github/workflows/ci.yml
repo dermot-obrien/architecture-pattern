@@ -43,6 +43,7 @@ jobs:
         run: |
           python3 -m unittest discover -s skills/portfolio/tests
           python3 -m unittest discover -s skills/draft/tests
+          python3 -m unittest discover -s skills/use-case/tests
           PORTFOLIO_PURE_YAML=1 python3 -m unittest discover -s skills/portfolio/tests
           PORTFOLIO_PURE_YAML=1 python3 -m unittest discover -s skills/draft/tests
 
@@ -270,7 +271,8 @@ jobs:
             test_composite.py \
             test_edge_cases.py \
             test_conformance.py \
-            test_publish.py
+            test_publish.py \
+            test_scenario.py
       - name: Run tests with coverage
         working-directory: skills/pattern/tests
         run: pytest --cov=.. --cov-report=term-missing

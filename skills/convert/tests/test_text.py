@@ -122,6 +122,18 @@ def test_steps_table():
     assert "needs" not in u["scenarios"][0]["steps"][0]
 
 
+def test_value_stream_fields_are_optional():
+    bare = unit_of("A")
+    text.apply(bare, "---\nkind: use-case\n---\n# A use case\n")
+    assert "value_stream" not in bare and "value_stream_stage" not in bare
+    named = unit_of("A")
+    text.apply(named, "---\nkind: use-case\nvalue_stream: VS-004\nvalue_stream_stage: Quote\n---\n# A use case\n")
+    assert named["value_stream"] == "VS-004" and named["value_stream_stage"] == "Quote"
+    empty = unit_of("A")
+    text.apply(empty, "---\nkind: use-case\nvalue_stream:\nvalue_stream_stage:\n---\n# A use case\n")
+    assert "value_stream" not in empty and "value_stream_stage" not in empty
+
+
 def test_steps_table_reads_needs_by_header_and_keeps_interface():
     u = unit_of("A", "B", links=[("A", "B", "x")])
     text.apply(u, "## Flow\n\n| Step | Actor | Target | Action | Interface | Needs |\n"

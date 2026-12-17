@@ -36,3 +36,35 @@ def test_composed_views_use_their_matching_generators(tmp_path, monkeypatch):
         ("controls-view", "components-controls.svg"),
         ("risks-view", "components-risks.svg"),
     ]
+
+
+def test_publish_writes_a_use_case_lean_canvas_and_does_not_invent_a_stream(tmp_path):
+    script = Path(__file__).resolve().parents[1] / "scripts" / "publish.py"
+    spec = importlib.util.spec_from_file_location("pattern_publish_canvas", script)
+    publisher = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(publisher)
+    doc = tmp_path / "index.md"
+    doc.write_text("""---
+kind: use-case
+document_type: use-case
+---
+# UC-001 Take an order
+
+| Field | Value |
+|---|---|
+| Consumer | A buyer |
+
+## Scenarios
+
+### S1 Main
+
+| Step | Action | Needs |
+|---|---|---|
+| 1 | asks | |
+""", encoding="utf-8")
+    notes, ok = publisher.side_notes(str(doc), False)
+    assert ok
+    assert "wrote lean-canvas.html" in notes
+    page = (tmp_path / "lean-canvas.html").read_text(encoding="utf-8")
+    assert "A buyer" in page and "asks" in page and "not named" in page
+    assert "VS-" not in page

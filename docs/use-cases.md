@@ -75,7 +75,13 @@ Ask your agent for a use case, or by hand:
    python .agents/skills/pattern/scripts/publish.py <use case folder>
    ```
 
-   Every `publish.py` flag in [commands](commands.md) applies, including `--render never` without draw.io and `--recursive` over a folder of use cases.
+   Publishing also writes `lean-canvas.html` beside the document: one page of who it is for, the value stream stage, the steps, and the building block each step needs, generated from the document. A capability area canvas is not part of this skill, which has no capability-area document.
+
+   Every `publish.py` flag in [commands](commands.md) applies, including `--render never` without draw.io and `--recursive` over a folder of use cases. `--no-deck` still writes the lean canvas.
+
+## Value stream
+
+A use case may name the value stream it sits on, and the stage of that stream, in its front matter: `value_stream` (such as `VS-NNN`) and `value_stream_stage`. Both are optional. The template shows the fields. A document that omits either, or both, stays valid, and nothing invents a stream to fill the gap. The same two fields are what the lean canvas shows as the value stream and its stage.
 
 ## Adapting the template
 
