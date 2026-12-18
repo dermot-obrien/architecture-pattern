@@ -6,8 +6,9 @@
 //   composition.mjs lock <ID> [--write]          the lock; --write saves it beside the artefact
 //   composition.mjs check [<ID>...] [--strict]   every committed lock (or those named) against now
 //   composition.mjs bill <ID> [--out <file>]     a Markdown bill of architecture
-//   composition.mjs pack <ID> [--out <dir>] [--file <name>] [--link-base <url>]
+//   composition.mjs pack <ID> [--out <dir>] [--file <name>] [--link-base <url>] [--archive]
 //                                                a decision pack PDF printed from the Markdown, no site build
+//                                                (--archive also writes a git-independent snapshot.zip and .sha256 sidecar)
 //   composition.mjs doctor                       the map, its roots and the catalogue it finds
 //
 //   --map <file>        the composition map (default: [suite.composition] map in the bindings)
@@ -31,7 +32,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (!a.startsWith('--')) { args._.push(a); continue; }
     const [k, inline] = a.slice(2).split(/=(.*)/s);
-    if (['write', 'strict', 'json', 'help'].includes(k)) args[k] = true;
+    if (['write', 'strict', 'json', 'archive', 'help'].includes(k)) args[k] = true;
     else args[k] = inline ?? argv[++i];
   }
   return args;
@@ -144,8 +145,23 @@ async function main() {
     const {pdf, manifest, pages} = await buildPack(root, map, composition, {linkBase, committedLock: committed, generator: GENERATOR, fileName: name});
     const outDir = path.resolve(root, args.out || path.join('dist', 'decision-packs'));
     fs.mkdirSync(outDir, {recursive: true});
-    fs.writeFileSync(path.join(outDir, name), pdf);
-    console.log(`wrote ${rel(path.join(outDir, name))}  ${pages} pages  #${manifest.lock.root.digest.slice(0, 12)}  ${manifest.readiness.verdict.label}`);
+    const pdfPath = path.join(outDir, name);
+    fs.writeFileSync(pdfPath, pdf);
+    console.log(`wrote ${rel(pdfPath)}  ${pages} pages  #${manifest.lock.root.digest.slice(0, 12)}  ${manifest.readiness.verdict.label}`);
+    if (args.archive) {
+      const {buildSnapshotZip, checksumSidecar, sha256Hex} = await import('./lib/archive.mjs');
+      const stem = name.replace(/-decision-pack\.pdf$|\.pdf$/i, '');
+      const zipName = `${stem}-snapshot.zip`;
+      const shaName = `${stem}.sha256`;
+      const snap = buildSnapshotZip(root, manifest.lock);
+      fs.writeFileSync(path.join(outDir, zipName), snap.zip);
+      fs.writeFileSync(path.join(outDir, shaName), checksumSidecar([
+        {sha256: sha256Hex(pdf), name},
+        {sha256: snap.sha256, name: zipName},
+      ]));
+      console.log(`wrote ${rel(path.join(outDir, zipName))}  (${snap.fileCount} files, #${snap.sha256.slice(0, 12)})`);
+      console.log(`wrote ${rel(path.join(outDir, shaName))}`);
+    }
     return;
   }
   throw new Error(`unknown command "${cmd}"; try --help`);

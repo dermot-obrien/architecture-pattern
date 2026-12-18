@@ -325,11 +325,19 @@ export function readiness(map, root, fm, nodes) {
   const forum = get(fm, 'approval.authority') || map.kinds[root.kind]?.forum || null;
   if (get(fm, 'approval.required') !== true) issues.push({id: root.id, text: `${root.id} has no approval block requiring ${forum || 'forum'} approval`});
   const stage = root.stage;
+  const endorsements = Array.isArray(get(fm, 'governance.endorsements'))
+    ? get(fm, 'governance.endorsements').map((e) => ({
+      role: e?.role || 'Enterprise Architect',
+      by: e?.by || '',
+      date: e?.date || '',
+      outcome: e?.outcome || '',
+    }))
+    : [];
   const verdict = stage === 'Approved' ? {level: 'approved', label: `Approved by ${forum}`}
     : issues.length ? {level: 'not-ready', label: 'Not ready for sign-off'}
       : stage === 'Endorsed' ? {level: 'endorsed', label: `Endorsed: ready for ${forum}`}
         : {level: 'ready', label: 'Ready for endorsement'};
-  return {forum, stage, verdict, issues};
+  return {forum, stage, endorsements, verdict, issues};
 }
 
 // What a lock records of each node: enough to audit (versions, states, blobs, digests) and to
