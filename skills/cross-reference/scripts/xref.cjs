@@ -47,7 +47,7 @@ function configure(flags) {
   const root = path.resolve(flags.root || process.cwd());
   const b = readBindings(root, flags.bindings || BINDINGS);
   // A flag is relative to the working directory, so make it absolute before it meets base.
-  for (const [flag, key] of [['namespaces', 'namespaces'], ['external', 'external'], ['schemes', 'schemes'],
+  for (const [flag, key] of [['namespaces', 'namespaces'], ['external', 'external'], ['schemes', 'schemes'], ['proxies', 'proxies'],
     ['local-manifest', 'localManifest'], ['local-register', 'localRegister'], ['local-map', 'localMap']]) {
     if (flags[flag]) b[key] = path.resolve(flags[flag]);
   }
@@ -163,7 +163,8 @@ async function main(argv) {
   const {regs} = cfg;
   if (cmd === 'validate') {
     regs.warnings.forEach((w) => console.log(`  ERROR ${w}`));
-    console.log(`namespaces: ${regs.namespaces.size}, registered identifiers: ${regs.ids.size}, problems: ${regs.warnings.length}`);
+    const proxyPart = regs.proxies && regs.proxies.size ? `, proxies: ${regs.proxies.size}` : '';
+    console.log(`namespaces: ${regs.namespaces.size}, registered identifiers: ${regs.ids.size}${proxyPart}, problems: ${regs.warnings.length}`);
     return regs.warnings.length ? 1 : 0;
   }
   regs.warnings.forEach((w) => console.warn(`  warn  ${w}`));
