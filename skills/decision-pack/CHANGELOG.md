@@ -1,6 +1,6 @@
 # Changelog: decision-pack
 
-## 0.1.0
+## [0.1.0] - 2026-12-20
 
 - First release. `build`, `verify`, `list` and `doctor` for auditable decision packs: an A4
   landscape PDF with a cover and contents, the brief, focal artefacts in full, supporting

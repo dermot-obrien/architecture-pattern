@@ -4,9 +4,9 @@ description: Convert existing architecture material, a diagram in draw.io, SVG o
 license: CC-BY-4.0 AND Apache-2.0. Content under CC BY 4.0, code under Apache-2.0; see LICENSE and NOTICE.
 compatibility: Python 3.11+. Requires the `pattern` and `use-case` skills (this repository) and the `model` skill (diagram-model repository), installed wherever the agent reads skills; publishing the result also needs `markdown-deck`. draw.io desktop is optional. Archiving needs git.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   homepage: https://github.com/dermot-obrien/architecture-pattern
-  x-skill-requires: "pkg:generic/dermot-obrien/architecture-pattern/pattern ^0.16.0, pkg:generic/dermot-obrien/architecture-pattern/use-case ^0.4.0 || ^0.5.0 || ^0.6.0, pkg:generic/dermot-obrien/diagram-model/model ^0.9.0"
+  x-skill-requires: "pkg:generic/dermot-obrien/architecture-pattern/pattern ^0.16.0 || ^0.17.0, pkg:generic/dermot-obrien/architecture-pattern/use-case ^0.4.0 || ^0.5.0 || ^0.6.0, pkg:generic/dermot-obrien/diagram-model/model ^0.9.0"
 ---
 
 # Convert

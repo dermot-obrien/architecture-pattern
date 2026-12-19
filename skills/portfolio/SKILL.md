@@ -4,9 +4,9 @@ description: Keep a repository's architecture patterns current as a managed port
 license: CC-BY-4.0 AND Apache-2.0. Content under CC BY 4.0, code under Apache-2.0; see LICENSE and NOTICE.
 compatibility: Python 3.11+ and git. Standard library only. Placeholders are written from the pattern skill's and the use-case skill's templates, so install those beside it, or bind templates of the repository's own.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   homepage: https://github.com/dermot-obrien/architecture-pattern
-  x-skill-requires: "pkg:generic/dermot-obrien/architecture-pattern/pattern ^0.16.0, pkg:generic/dermot-obrien/architecture-pattern/use-case ^0.4.0 || ^0.5.0 || ^0.6.0"
+  x-skill-requires: "pkg:generic/dermot-obrien/architecture-pattern/pattern ^0.16.0 || ^0.17.0, pkg:generic/dermot-obrien/architecture-pattern/use-case ^0.4.0 || ^0.5.0 || ^0.6.0"
 ---
 
 # Portfolio
