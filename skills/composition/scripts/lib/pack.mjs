@@ -192,6 +192,7 @@ function contentsHtml(manifest) {
         : verdict.level === 'endorsed' ? `Endorsed. This pack can be attached to the ${esc(manifest.forum)} decision record.`
           : `Approved by ${esc(manifest.forum)}.`}</small></div>
     <dl><dt>Version</dt><dd>${esc(manifest.version)}</dd><dt>Forum</dt><dd>${esc(manifest.forum)}</dd>
+      ${manifest.readiness.endorsements?.length ? `<dt>Endorsements</dt><dd>${manifest.readiness.endorsements.map((e) => `${esc(e.role)}: ${esc(e.by || 'TBD')}${e.outcome ? ` (${esc(e.outcome)}${e.date ? `, ${esc(e.date)}` : ''})` : ''}`).join('<br>')}</dd>` : ''}
       <dt>Composition digest</dt><dd><code>${esc(manifest.lock.root.digest)}</code></dd>
       <dt>Source commit</dt><dd><code>${esc(manifest.lock.commit || 'unknown')}</code>${manifest.lock.uncommitted?.length ? ' (with uncommitted changes)' : ''}</dd>
       <dt>Committed lock</dt><dd>${manifest.committed_lock ? (manifest.committed_lock.matches ? `${esc(manifest.committed_lock.path)}, matches` : `${esc(manifest.committed_lock.path)}, <b>does not match</b>: the repository has drifted from it`) : 'none committed'}</dd>

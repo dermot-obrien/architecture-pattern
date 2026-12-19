@@ -133,8 +133,8 @@
     {
       "name": "composition",
       "path": "skills/composition",
-      "version": "0.1.0",
-      "purl": "pkg:generic/dermot-obrien/architecture-pattern/composition@0.1.0",
+      "version": "0.2.0",
+      "purl": "pkg:generic/dermot-obrien/architecture-pattern/composition@0.2.0",
       "requires": [],
       "check": {
         "command": [

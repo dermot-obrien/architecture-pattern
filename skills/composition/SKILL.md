@@ -3,7 +3,7 @@ name: composition
 description: Pin what an architecture artefact is composed of, at any level, for sign-off and audit. Builds a composition lock for a capability area, capability, domain, reference architecture or pattern, naming every part beneath it (capabilities, domains, RAs, patterns, ABBs, SBBs), each pinned by the git blob of its documents and a Merkle digest of everything below it, with an approved part pinned by its own lock rather than walked again. Checks committed locks for drift, says what changed and whether it changed without a version change, and writes a bill of architecture for a decision record. Use when asked to sign off, freeze, lock, baseline or pin a capability area, capability, domain, RA or pattern; to see what a capability area is built from; to check whether what was approved has drifted; or to produce the dependency summary for a decision pack.
 compatibility: Node 18+. Loads gray-matter and marked from the workspace through createRequire (npm install gray-matter marked). csv-parse the same way when a composition map reads CSV. This skill ships no node_modules of its own.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   status: "Draft"
   provenance: "origin: ai-generated; review_state: ai-raw"
 ---
@@ -32,7 +32,7 @@ Run from the workspace root; `node <skill>/scripts/composition.mjs <command>`.
 | `lock <ID> --write` | Writes `<artefact folder>/composition.lock.json`. Without `--write`, prints it |
 | `check [<ID>...]` | Every committed lock (or those named) against the repository now: what was added, removed, changed (and whether without a version change), restated or repinned. Exits 1 when an approved lock has drifted, or any has with `--strict` |
 | `bill <ID> [--out <file>]` | A Markdown bill of architecture: every part grouped by kind, pinned blob and digest, readiness issues, how to audit |
-| `pack <ID> [--out <dir>] [--file <name>] [--link-base <url>]` | A decision pack PDF printed from the Markdown on A4 landscape pages, with no site build: contents and readiness, the artefact, each part of a kind marked `"pack": "full"`, the bill, then a summary of every other part. The lock and a manifest are embedded. Diagrams print from their exported SVGs; one not yet exported is named in its place |
+| `pack <ID> [--out <dir>] [--file <name>] [--link-base <url>] [--archive]` | A decision pack PDF printed from the Markdown on A4 landscape pages, with no site build: contents and readiness (including primary and secondary endorsements from `governance.endorsements`), the artefact, each part of a kind marked `"pack": "full"`, the bill, then a summary of every other part. The lock and a manifest are embedded. Diagrams print from their exported SVGs; one not yet exported is named in its place. With `--archive`, also writes a deterministic, git-independent `<stem>-snapshot.zip` (all pinned source documents, `composition.lock.json`, and `VERIFY.txt`) and a `<stem>.sha256` checksum sidecar. Post-approval condition closures or co-endorsements use [assets/addendum-template.md](assets/addendum-template.md) rather than overwriting an approved pack |
 
 ## How parts are pinned
 

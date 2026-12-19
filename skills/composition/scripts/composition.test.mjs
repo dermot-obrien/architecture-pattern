@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {compose, diff, lockOf} from './lib/compose.mjs';
+import {buildSnapshotZip, checksumSidecar, sha256Hex} from './lib/archive.mjs';
 
 const MAP = {
   roots: ['.'],
@@ -109,4 +110,26 @@ test('readiness names every part that is not Final and validated, and an unresol
   assert.match(text, /ABB-002 is Draft; it must be Final/);
   assert.match(text, /BC-001 AI review is ai-raw/);
   assert.match(text, /ABB-009 is named but has no page/);
+});
+
+test('primary and secondary endorsements are captured and archive snapshots are deterministic', () => {
+  const {root, write} = workspace();
+  write('CA-01-ops/README.md', `---\n${FINAL}approval:\n  required: true\n  authority: TAF\ngovernance:\n  stage: Endorsed\n  endorsements:\n    - { role: "Primary Enterprise Architect", by: "Alex Smith", date: "2026-12-19", outcome: "EA Endorsed" }\n    - { role: "Secondary Enterprise Architect", by: "Sam Lee", date: "2026-12-19", outcome: "Co-Endorsed" }\n---\n# Ops\n`);
+  const c = compose(root, MAP, 'CA-01');
+  assert.equal(c.readiness.verdict.level, 'endorsed');
+  assert.equal(c.readiness.endorsements.length, 2);
+  assert.equal(c.readiness.endorsements[0].role, 'Primary Enterprise Architect');
+  assert.equal(c.readiness.endorsements[1].by, 'Sam Lee');
+
+  const lock = lockOf(c, {lockedAt: '2026-12-19T00:00:00Z'});
+  const snap1 = buildSnapshotZip(root, lock);
+  const snap2 = buildSnapshotZip(root, lock);
+  assert.equal(snap1.sha256, snap2.sha256, 'snapshot zip bytes are deterministic');
+  assert.equal(snap1.zip.subarray(0, 4).toString('binary'), 'PK\x03\x04');
+  assert.ok(snap1.fileCount >= 9, `expected archived sources + lock + VERIFY.txt, got ${snap1.fileCount}`);
+  const sidecar = checksumSidecar([
+    {sha256: sha256Hex(Buffer.from('pdf-bytes')), name: 'CA-01-v1.0-decision-pack.pdf'},
+    {sha256: snap1.sha256, name: 'CA-01-v1.0-snapshot.zip'},
+  ]);
+  assert.match(sidecar, /^[0-9a-f]{64}  CA-01-v1\.0-decision-pack\.pdf\n[0-9a-f]{64}  CA-01-v1\.0-snapshot\.zip\n$/);
 });
