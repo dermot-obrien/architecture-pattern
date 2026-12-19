@@ -49,6 +49,7 @@ function remarkXref(options = {}) {
   const abs = (p) => (p ? path.resolve(root, p) : undefined);
   const warn = options.onWarn || ((m) => console.warn(`[cross-reference] ${m}`));
   const bare = Boolean(options.bare);
+  const linkInlineCode = Boolean(options.linkInlineCode);
   let regs = options.registers || null;
   let localUrlFor = options.localUrlFor || null;
   let textRe;
@@ -56,7 +57,12 @@ function remarkXref(options = {}) {
   function setup() {
     if (regs && textRe !== undefined) return;
     if (!regs) {
-      regs = loadRegisters({namespaces: abs(options.namespaces), external: abs(options.external), schemes: abs(options.schemes)});
+      regs = loadRegisters({
+        namespaces: abs(options.namespaces),
+        external: abs(options.external),
+        schemes: abs(options.schemes),
+        proxies: options.proxies ? [].concat(options.proxies).map(abs) : undefined,
+      });
       regs.warnings.forEach(warn);
     }
     if (!localUrlFor && options.localMap) {
@@ -70,6 +76,8 @@ function remarkXref(options = {}) {
   }
 
   function resolveBare(id, file) {
+    const redirected = regs && typeof regs.proxyRedirectUrl === 'function' ? regs.proxyRedirectUrl(id) : null;
+    if (redirected) return {url: redirected.url, title: redirected.title};
     const found = localUrlFor ? localUrlFor(id, file) : null;
     const url = found && typeof found === 'object' ? found.url : found;
     return {url: url || null, title: (found && found.title) || null};
@@ -130,6 +138,21 @@ function remarkXref(options = {}) {
               parent.children.splice(i, 1, ...child.children);
               continue;
             }
+          }
+        }
+
+        if (linkInlineCode && child.type === 'inlineCode' && typeof child.value === 'string' && !inHeading.has(parent)) {
+          const trimmed = child.value.trim();
+          const cm = LINK_RE.exec(trimmed);
+          let r = null;
+          if (cm && regs.namespaces.has(cm[1])) r = resolve(cm[1], cm[2], file);
+          else if (bare && new RegExp(`^${ID_SOURCE}$`).test(trimmed)) r = resolveBare(trimmed, file);
+          if (r && r.url) {
+            const link = {type: 'link', url: r.url, children: [child]};
+            if (r.title) link.title = r.title;
+            parent.children.splice(i, 1, link);
+            i += 1;
+            continue;
           }
         }
 

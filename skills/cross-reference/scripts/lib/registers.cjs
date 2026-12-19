@@ -73,7 +73,8 @@ function readCsv(file) {
  * Rows that break a rule are skipped, with a warning saying why. Returns an object with
  * the namespaces, the registered identifiers, the warnings and the lookups below.
  */
-function loadRegisters({namespaces, external, schemes, prefixes = []} = {}) {
+/* proxies may be one register or a list of them, such as one per kind of building block. */
+function loadRegisters({namespaces, external, schemes, proxies, prefixes = []} = {}) {
   const warnings = [];
   const reserved = new Set(prefixes.map((p) => String(p).toLowerCase()));
   for (const r of readCsv(schemes)) if (r.prefix) reserved.add(r.prefix.toLowerCase());
@@ -114,9 +115,64 @@ function loadRegisters({namespaces, external, schemes, prefixes = []} = {}) {
 
   const self = selves[0] || null;
 
+  const proxyMap = new Map();
+  for (const row of [].concat(proxies || []).flatMap((f) => readCsv(f))) {
+    const localId = row.local_id || row.id || '';
+    const rawAuth = row.authoritative_ref || row.authoritative || '';
+    const role = (row.federation_role || row.role || 'proxy').toLowerCase();
+    const skip = (why) => warnings.push(`proxy register: skipped ${localId || '(blank)'}: ${why}`);
+    if (!ID_RE.test(localId)) { skip('local_id must be an identifier of the form ABB-024'); continue; }
+    if (proxyMap.has(localId)) { skip('duplicate local_id'); continue; }
+    const m = /^([a-z][a-z0-9]{1,5}):(.+)$/.exec(rawAuth); // a namespace code as NAMESPACE_RE
+    if (!m || !ID_RE.test(m[2])) { skip(`authoritative "${rawAuth}" must be of the form ns:ID`); continue; }
+    const targetNs = nsMap.get(m[1]);
+    if (!targetNs) { skip(`namespace "${m[1]}" is not in the namespace register`); continue; }
+    if (targetNs.self) { skip(`"${rawAuth}" points to this catalogue itself`); continue; }
+    const redirectOnPublish = /^(true|yes|1)$/i.test(row.redirect_on_publish || '');
+    proxyMap.set(localId, {
+      localId,
+      localName: row.local_name || '',
+      localPath: row.local_path || '',
+      role,
+      authoritative: rawAuth,
+      namespace: m[1],
+      targetId: m[2],
+      authoritativeName: row.authoritative_name || '',
+      owningDomain: row.owning_domain || row.enterprise_domain || '',
+      owningArchitect: row.owning_architect || row.enterprise_ea || '',
+      redirectOnPublish,
+      rationale: row.rationale || '',
+    });
+  }
+
   /** The registered row for an identifier in another catalogue, or null. */
   function entry(namespace, id) {
     return ids.get(`${namespace}:${id}`) || null;
+  }
+
+  /** Parse an identifier into its scheme prefix and optional area segment (e.g. ABB-EII-001 -> abb, EII). */
+  function parseIdentifierParts(id) {
+    const str = String(id || '').trim();
+    const dash = str.indexOf('-');
+    const schemeUpper = dash > 0 ? str.slice(0, dash).toUpperCase() : '';
+    const scheme = schemeUpper.toLowerCase();
+    const rest = dash > 0 ? str.slice(dash + 1) : '';
+    const areaMatch = /^([A-Za-z][A-Za-z0-9]*)-[0-9]/.exec(rest);
+    const area = areaMatch ? areaMatch[1] : '';
+    return {scheme, schemeUpper, area, areaLower: area.toLowerCase()};
+  }
+
+  /** Expand a namespace url_template with {base_url}, {id}, {id_lower}, {scheme}, {scheme_upper}, {area}, {area_lower}. */
+  function expandUrlTemplate(template, baseUrl, id) {
+    const parts = parseIdentifierParts(id);
+    return (template || DEFAULT_TEMPLATE)
+      .replace(/\{base_url\}/g, baseUrl)
+      .replace(/\{id\}/g, encodeURIComponent(id))
+      .replace(/\{id_lower\}/g, encodeURIComponent(String(id).toLowerCase()))
+      .replace(/\{scheme\}/g, encodeURIComponent(parts.scheme))
+      .replace(/\{scheme_upper\}/g, encodeURIComponent(parts.schemeUpper))
+      .replace(/\{area\}/g, encodeURIComponent(parts.area))
+      .replace(/\{area_lower\}/g, encodeURIComponent(parts.areaLower));
   }
 
   /** URL of an identifier in another catalogue: its row, else the namespace template. Null when neither gives one. */
@@ -125,7 +181,7 @@ function loadRegisters({namespaces, external, schemes, prefixes = []} = {}) {
     if (e) return e.url;
     const ns = nsMap.get(namespace);
     if (!ns || ns.self || !ns.baseUrl) return null;
-    return ns.template.replace('{base_url}', ns.baseUrl).replace('{id}', encodeURIComponent(id));
+    return expandUrlTemplate(ns.template, ns.baseUrl, id);
   }
 
   /** Tooltip for a link into another catalogue. */
@@ -137,6 +193,23 @@ function loadRegisters({namespaces, external, schemes, prefixes = []} = {}) {
   }
 
   /**
+   * When a local identifier is a registered proxy with redirect_on_publish = true AND its
+   * authoritative foreign reference resolves to a URL, return {url, title, authoritative}.
+   * Otherwise return null so the site keeps serving the local proxy page (e.g. assumed ports).
+   */
+  function proxyRedirectUrl(localId) {
+    const p = proxyMap.get(localId);
+    if (!p || !p.redirectOnPublish) return null;
+    const url = externalUrl(p.namespace, p.targetId);
+    if (!url) return null;
+    const ns = nsMap.get(p.namespace);
+    const title = p.authoritativeName
+      ? `${p.authoritativeName} (${p.authoritative} in ${ns ? ns.name : p.namespace})`
+      : titleFor(p.namespace, p.targetId);
+    return {url, title, authoritative: p.authoritative};
+  }
+
+  /**
    * Resolve a reference. localUrlFor(id) gives this catalogue's own page for an identifier:
    * a URL, or {url, title}, or null. Returns {url, title, problem}: url null and problem set
    * when it can't resolve.
@@ -145,6 +218,8 @@ function loadRegisters({namespaces, external, schemes, prefixes = []} = {}) {
     const ns = nsMap.get(namespace);
     if (!ns) return {url: null, title: null, problem: `${namespace} is not a registered namespace`};
     if (ns.self) {
+      const redirected = proxyRedirectUrl(id);
+      if (redirected) return {url: redirected.url, title: redirected.title, problem: null};
       const found = localUrlFor ? localUrlFor(id) : null;
       const url = found && typeof found === 'object' ? found.url : found;
       return url ? {url, title: (found && found.title) || null, problem: null}
@@ -155,7 +230,7 @@ function loadRegisters({namespaces, external, schemes, prefixes = []} = {}) {
       : {url: null, title: null, problem: `${namespace}:${id} has no URL: register it in the identifier register or give ${namespace} a base_url`};
   }
 
-  return {namespaces: nsMap, ids, warnings, self, entry, externalUrl, titleFor, resolve};
+  return {namespaces: nsMap, ids, proxies: proxyMap, warnings, self, entry, externalUrl, titleFor, proxyRedirectUrl, resolve};
 }
 
 /**

@@ -96,6 +96,8 @@ Each path in `ids` is relative to `base_url`. A catalogue keeps an identifier's 
 - Loading a register skips every row that breaks sections 2 to 4 and says why.
 - A check of a repository finds every reference outside fenced and inline code. Own-code references must be published by the catalogue. Others must be in the identifier register, or published in the owning site's manifest. A reference that can't resolve is an error. An unreachable manifest is reported, not an error.
 
-## 8. Moving and retiring
+## 8. Moving, proxying and retiring
 
 Moving a site changes its `base_url` in every copy of the namespace register; no reference changes. When an identifier changes owner, it stays with the namespace that minted it, and its old page points to the new owner's identifier. A retired catalogue keeps its row with an empty `base_url`, so its code stays reserved.
+
+When a catalogue holds a local **proxy** for an authoritative identifier owned by another catalogue (for instance, to preserve local assumed boundary ports while the master does not yet declare ports), it may list those rows in an optional **proxy register** (`proxies` in `[suite.cross-reference]`, e.g. `registers/federated-proxies.csv`) with columns `local_id`, `authoritative_ref` (or `authoritative`), `redirect_on_publish` (`true` or `false`), and optional metadata (`local_name`, `local_path`, `federation_role`, `authoritative_name`, `owning_domain`, `owning_architect`, `rationale`). When `redirect_on_publish` is `true` and the foreign reference resolves to a URL, `id-routes` and `remark-xref` redirect `local_id` straight to the master; when `redirect_on_publish` is `false` (or the foreign catalogue has no `base_url` yet), `local_id` resolves to its local proxy page.

@@ -29,6 +29,7 @@ namespaces    = "../registers/identifier-namespaces.csv"   # required
 external      = "../registers/external-identifiers.csv"
 schemes       = "../registers/identifier-schemes.csv"      # a CSV with a prefix column
 localManifest = "../registers/local-ids.json"              # or localRegister, or localMap
+proxies       = ["../registers/abb-proxies.csv"]            # optional: local proxies of foreign blocks
 scan          = ["../docs"]                                 # default: the whole workspace
 ```
 
@@ -63,7 +64,13 @@ node .agents/skills/cross-reference/scripts/xref.cjs check --offline
 
 ## Docusaurus
 
-`remark-xref.cjs` turns references into links, with the block's name as a tooltip. `id-routes.cjs` writes `id/<ID>/` redirects for every identifier you publish, and the `id/index.json` manifest. Both take your catalogue's identifier map as an option; the wiring is in [SKILL.md](../skills/cross-reference/SKILL.md#docusaurus). `fromRegister('registers/catalogue.csv')` builds both options from the register. With `bare: true`, `remark-xref` also links an identifier written without a code, `AP-004`, when the register knows it, so a mention in any page becomes a link to the published pattern.
+`remark-xref.cjs` turns references into links, with the block's name as a tooltip. `id-routes.cjs` writes `id/<ID>/` redirects for every identifier you publish, and the `id/index.json` manifest. Both take your catalogue's identifier map as an option; the wiring is in [SKILL.md](../skills/cross-reference/SKILL.md#docusaurus). `fromRegister('registers/catalogue.csv')` builds both options from the register. With `bare: true`, `remark-xref` also links an identifier written without a code, `AP-004`, when the register knows it, so a mention in any page becomes a link to the published pattern. With `linkInlineCode: true`, an inline code span holding exactly one identifier or reference, `` `AP-004` `` or `` `ent:ABB-024` ``, becomes a link too; a code span with anything else in it is left alone. With `schemeRoutes: true`, `id-routes` also writes `<scheme>/<ID>/`, such as `abb/ABB-024/`, and the manifest gives `scheme_template`.
+
+A namespace's `url_template` may use `{base_url}`, `{id}`, `{id_lower}`, `{scheme}` (the prefix, lower case), `{scheme_upper}`, `{area}` and `{area_lower}` (a segment between prefix and number, as in `ABB-EII-001`), so a catalogue that files its pages by kind or area needs no per-identifier rows.
+
+### Proxies
+
+A catalogue may keep a local proxy for a block another catalogue owns, for instance to hold the ports its own designs assume until the owner publishes them. `proxies` names one proxy register, or a list of them such as one per kind: columns `local_id`, `authoritative_ref` and `redirect_on_publish`, with optional `local_name`, `local_path`, `federation_role`, `authoritative_name`, `owning_domain`, `owning_architect` and `rationale`. While `redirect_on_publish` is `false`, or the owner has no `base_url` yet, the local identifier resolves to the proxy page. Once it is `true` and the owner publishes, `remark-xref` and `id-routes` send the local identifier straight to the owner's page, and the manifest lists it under `redirects`. Pass the same `proxies` option to both plugins. Section 8 of the [specification](../skills/cross-reference/references/specification.md) has the rules.
 
 ## Worked example
 

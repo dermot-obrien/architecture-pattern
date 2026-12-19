@@ -63,20 +63,36 @@ function pagePath(p) {
 }
 
 /** Write the redirects and the manifest into outDir. Returns the manifest. Exported for tests. */
-function writeIdRoutes({outDir, baseUrl, map, self, siteName, siteUrl}) {
+function writeIdRoutes({outDir, baseUrl, map, self, siteName, siteUrl, regs, schemeRoutes = false}) {
   const ids = {};
+  const redirects = {};
   let pages = 0;
   for (const [id, p] of [...map.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     // Identifiers become folder names: keep to the characters an identifier uses.
     if (!p || !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(id)) continue;
+    const proxy = regs && typeof regs.proxyRedirectUrl === 'function' ? regs.proxyRedirectUrl(id) : null;
     const route = baseUrl !== '/' && String(p).startsWith(baseUrl) ? String(p).slice(baseUrl.length) : p;
     const rel = pagePath(route);
-    ids[id] = rel;
+    const target = proxy ? proxy.url : `${baseUrl}${rel}`;
+    if (proxy) redirects[id] = {authoritative: proxy.authoritative, url: proxy.url};
+    else ids[id] = rel;
     for (const slug of new Set([id, id.toLowerCase()])) {
       const dir = path.join(outDir, 'id', slug);
       fs.mkdirSync(dir, {recursive: true});
-      fs.writeFileSync(path.join(dir, 'index.html'), redirectHtml(`${baseUrl}${rel}`, id));
+      fs.writeFileSync(path.join(dir, 'index.html'), redirectHtml(target, id));
       pages += 1;
+    }
+    if (schemeRoutes) {
+      const dash = id.indexOf('-');
+      const scheme = dash > 0 ? id.slice(0, dash).toLowerCase() : '';
+      if (scheme && /^[a-z][a-z0-9]{0,8}$/.test(scheme)) {
+        for (const slug of new Set([id, id.toLowerCase()])) {
+          const dir = path.join(outDir, scheme, slug);
+          fs.mkdirSync(dir, {recursive: true});
+          fs.writeFileSync(path.join(dir, 'index.html'), redirectHtml(target, id));
+          pages += 1;
+        }
+      }
     }
   }
   const manifest = {
@@ -85,8 +101,10 @@ function writeIdRoutes({outDir, baseUrl, map, self, siteName, siteUrl}) {
     name: self ? self.name : siteName,
     base_url: self && self.baseUrl ? self.baseUrl : siteUrl,
     url_template: DEFAULT_TEMPLATE,
+    ...(schemeRoutes ? {scheme_template: '{base_url}{scheme}/{id}/'} : {}),
     count: Object.keys(ids).length,
     ids,
+    ...(Object.keys(redirects).length ? {redirects} : {}),
   };
   fs.mkdirSync(path.join(outDir, 'id'), {recursive: true});
   fs.writeFileSync(path.join(outDir, 'id', 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -117,7 +135,12 @@ module.exports = function idRoutesPlugin(context, options = {}) {
       if (typeof options.localMap === 'undefined') throw new Error('[cross-reference] id-routes needs a localMap option');
       const map = toMap(typeof options.localMap === 'function' ? options.localMap({routes}) : options.localMap);
       const root = options.root || context.siteDir;
-      const regs = options.namespaces ? loadRegisters({namespaces: path.resolve(root, options.namespaces)}) : null;
+      const regs = options.namespaces ? loadRegisters({
+        namespaces: path.resolve(root, options.namespaces),
+        external: options.external ? path.resolve(root, options.external) : undefined,
+        schemes: options.schemes ? path.resolve(root, options.schemes) : undefined,
+        proxies: options.proxies ? [].concat(options.proxies).map((p) => path.resolve(root, p)) : undefined,
+      }) : null;
       const {manifest, pages} = writeIdRoutes({
         outDir,
         baseUrl: siteConfig.baseUrl,
@@ -125,6 +148,8 @@ module.exports = function idRoutesPlugin(context, options = {}) {
         self: regs ? regs.self : null,
         siteName: siteConfig.title,
         siteUrl: `${siteConfig.url}${siteConfig.baseUrl}`,
+        regs,
+        schemeRoutes: Boolean(options.schemeRoutes),
       });
       console.log(`[cross-reference] wrote ${pages} identifier redirects and id/index.json (${manifest.count} identifiers)`);
     },

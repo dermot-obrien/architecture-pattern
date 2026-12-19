@@ -83,8 +83,8 @@
     {
       "name": "cross-reference",
       "path": "skills/cross-reference",
-      "version": "0.3.1",
-      "purl": "pkg:generic/dermot-obrien/architecture-pattern/cross-reference@0.3.1",
+      "version": "0.4.0",
+      "purl": "pkg:generic/dermot-obrien/architecture-pattern/cross-reference@0.4.0",
       "requires": [],
       "check": {
         "command": [

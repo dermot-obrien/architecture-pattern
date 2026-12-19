@@ -96,7 +96,12 @@ function loadLocalMap(root, bindings) {
 /** Register paths from bindings, resolved against the bindings file's directory. */
 function registerPaths(root, bindings) {
   const abs = (p) => (p ? path.resolve(bindings.base || root, p) : undefined);
-  return {namespaces: abs(bindings.namespaces), external: abs(bindings.external), schemes: abs(bindings.schemes)};
+  return {
+    namespaces: abs(bindings.namespaces),
+    external: abs(bindings.external),
+    schemes: abs(bindings.schemes),
+    proxies: Array.isArray(bindings.proxies) ? bindings.proxies.map(abs) : abs(bindings.proxies),
+  };
 }
 
 /** A path from bindings, resolved against the bindings file's directory. */

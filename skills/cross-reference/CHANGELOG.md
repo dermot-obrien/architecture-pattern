@@ -2,6 +2,15 @@
 
 # Changelog
 
+## [0.4.0] - 2026-12-19
+
+### Added
+
+- Proxy registers. `proxies` in `[suite.cross-reference]`, and the `proxies` option of both Docusaurus plugins, name one register or a list of them of local blocks that stand in for a block another catalogue owns. A proxy with `redirect_on_publish` set resolves to the owner's page once the owner publishes; until then, and when it is not set, to the local page. The manifest lists redirected identifiers under `redirects`, and `validate` counts the proxies.
+- `url_template` placeholders `{id_lower}`, `{scheme}`, `{scheme_upper}`, `{area}` and `{area_lower}`, for catalogues that file pages by kind or area.
+- `linkInlineCode` in `remark-xref`: an inline code span holding exactly one identifier or reference becomes a link.
+- `schemeRoutes` in `id-routes`: also writes `<scheme>/<ID>/` redirects, and `scheme_template` in the manifest.
+
 ## [0.3.1] - 2026-10-17
 
 ### Changed
