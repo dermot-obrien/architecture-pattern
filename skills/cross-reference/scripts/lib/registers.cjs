@@ -150,7 +150,7 @@ function loadRegisters({namespaces, external, schemes, proxies, prefixes = []} =
     return ids.get(`${namespace}:${id}`) || null;
   }
 
-  /** Parse an identifier into its scheme prefix and optional area segment (e.g. ABB-EII-001 -> abb, EII). */
+  /** Parse an identifier into its scheme prefix and optional area segment (e.g. ABB-INT-001 -> abb, INT). */
   function parseIdentifierParts(id) {
     const str = String(id || '').trim();
     const dash = str.indexOf('-');

@@ -287,13 +287,13 @@ test('proxy register redirects redirect_on_publish=true to the master and keeps 
   fs.writeFileSync(nsPath, [
     'namespace,name,self,base_url,url_template,manifest,owner,notes',
     'ai,AI Catalogue,yes,https://ai.example.org/,,id/index.json,AI EA,',
-    'ent,Enterprise Catalogue,no,https://ent.example.org/,,id/index.json,Ent EA,',
+    'ext,Enterprise Catalogue,no,https://ext.example.org/,,id/index.json,Ext EA,',
     'draft,Unpublished Catalogue,no,,,,Draft EA,',
   ].join('\n'));
   fs.writeFileSync(proxyPath, [
     'local_id,local_name,local_path,federation_role,authoritative_ref,authoritative_name,enterprise_domain,enterprise_ea,redirect_on_publish,rationale',
-    'SBB-018,Vault,sbbs/sbb-018/index.md,proxy,ent:SBB-AIP-002,HashiCorp Vault,Security,EA One,true,Exact duplicate',
-    'SBB-060,Entra Agent ID,sbbs/sbb-060/index.md,proxy,ent:SBB-COLIAM-001,Microsoft Entra ID,IAM,EA One,false,Retain local assumed ports',
+    'SBB-018,Vault,sbbs/sbb-018/index.md,proxy,ext:SBB-SEC-002,HashiCorp Vault,Security,Enterprise EA,true,Exact duplicate',
+    'SBB-060,Agent Identity,sbbs/sbb-060/index.md,proxy,ext:SBB-IAM-001,Identity Provider,IAM,Enterprise EA,false,Retain local assumed ports',
     'ABB-099,Pending,abbs/abb-099/index.md,proxy,draft:ABB-001,Draft Master,Core,EA Two,true,No base_url yet so falls back to local',
     'BAD-001,Unknown ns,,proxy,nope:ABB-001,Bad,Core,EA Two,true,Should warn',
   ].join('\n'));
@@ -305,8 +305,8 @@ test('proxy register redirects redirect_on_publish=true to the master and keeps 
 
   // redirect_on_publish=true + published base_url -> redirects to master
   const redir = regs.proxyRedirectUrl('SBB-018');
-  assert.equal(redir.url, 'https://ent.example.org/id/SBB-AIP-002/');
-  assert.equal(redir.authoritative, 'ent:SBB-AIP-002');
+  assert.equal(redir.url, 'https://ext.example.org/id/SBB-SEC-002/');
+  assert.equal(redir.authoritative, 'ext:SBB-SEC-002');
   // redirect_on_publish=false -> stays local
   assert.equal(regs.proxyRedirectUrl('SBB-060'), null);
   // redirect_on_publish=true but foreign namespace has no base_url yet -> falls back safely to local
@@ -320,10 +320,10 @@ test('proxy register redirects redirect_on_publish=true to the master and keeps 
     ['ABB-099', '/abbs/abb-099'],
   ]);
   const {manifest} = writeIdRoutes({outDir, baseUrl: '/', map, self: regs.self, siteName: 'AI', siteUrl: 'https://ai.example.org/', regs});
-  assert.match(fs.readFileSync(path.join(outDir, 'id', 'SBB-018', 'index.html'), 'utf8'), /https:\/\/ent\.example\.org\/id\/SBB-AIP-002\//);
+  assert.match(fs.readFileSync(path.join(outDir, 'id', 'SBB-018', 'index.html'), 'utf8'), /https:\/\/ext\.example\.org\/id\/SBB-SEC-002\//);
   assert.match(fs.readFileSync(path.join(outDir, 'id', 'SBB-060', 'index.html'), 'utf8'), /\/sbbs\/sbb-060\//);
   assert.match(fs.readFileSync(path.join(outDir, 'id', 'ABB-099', 'index.html'), 'utf8'), /\/abbs\/abb-099\//);
-  assert.equal(manifest.redirects['SBB-018'].url, 'https://ent.example.org/id/SBB-AIP-002/');
+  assert.equal(manifest.redirects['SBB-018'].url, 'https://ext.example.org/id/SBB-SEC-002/');
   assert.equal(manifest.ids['SBB-060'], 'sbbs/sbb-060/');
 
   // remarkXref links bare & own-namespace references through the proxy redirect rule
@@ -337,8 +337,8 @@ test('proxy register redirects redirect_on_publish=true to the master and keeps 
   plugin(tree, {path: 'doc.md'});
   const links = tree.children[0].children.filter((k) => k.type === 'link');
   assert.deepEqual(links.map((l) => l.url), [
-    'https://ent.example.org/id/SBB-AIP-002/',
-    'https://ent.example.org/id/SBB-AIP-002/',
+    'https://ext.example.org/id/SBB-SEC-002/',
+    'https://ext.example.org/id/SBB-SEC-002/',
     '/sbbs/sbb-060',
     '/abbs/abb-099',
   ]);
@@ -350,17 +350,17 @@ test('proxies may come from several registers, one per kind', () => {
   fs.writeFileSync(nsPath, [
     'namespace,name,self,base_url,url_template,manifest,owner,notes',
     'ai,AI Catalogue,yes,https://ai.example.org/,,id/index.json,AI EA,',
-    'ent,Enterprise Catalogue,no,https://ent.example.org/,,id/index.json,Ent EA,',
+    'ext,Enterprise Catalogue,no,https://ext.example.org/,,id/index.json,Ext EA,',
   ].join('\n'));
   const head = 'local_id,federation_role,authoritative_ref,redirect_on_publish';
   const abbs = path.join(dir, 'abb-proxies.csv');
   const sbbs = path.join(dir, 'sbb-proxies.csv');
-  fs.writeFileSync(abbs, [head, 'ABB-121,proxy,ent:ABB-EII-001,true'].join('\n'));
-  fs.writeFileSync(sbbs, [head, 'SBB-018,proxy,ent:SBB-AIP-002,true', 'ABB-121,proxy,ent:ABB-EII-002,true'].join('\n'));
+  fs.writeFileSync(abbs, [head, 'ABB-121,proxy,ext:ABB-INT-001,true'].join('\n'));
+  fs.writeFileSync(sbbs, [head, 'SBB-018,proxy,ext:SBB-SEC-002,true', 'ABB-121,proxy,ext:ABB-INT-002,true'].join('\n'));
   const regs = loadRegisters({namespaces: nsPath, proxies: [abbs, sbbs]});
   assert.equal(regs.proxies.size, 2);
-  assert.equal(regs.proxyRedirectUrl('SBB-018').url, 'https://ent.example.org/id/SBB-AIP-002/');
-  assert.equal(regs.proxyRedirectUrl('ABB-121').url, 'https://ent.example.org/id/ABB-EII-001/');
+  assert.equal(regs.proxyRedirectUrl('SBB-018').url, 'https://ext.example.org/id/SBB-SEC-002/');
+  assert.equal(regs.proxyRedirectUrl('ABB-121').url, 'https://ext.example.org/id/ABB-INT-001/');
   assert.match(regs.warnings.join('\n'), /skipped ABB-121: duplicate local_id/);
 });
 
@@ -370,20 +370,20 @@ test('url_template supports {scheme}, {area}, {area_lower}, {id_lower} and schem
   fs.writeFileSync(nsFile, [
     'namespace,name,self,base_url,url_template,manifest,owner,notes',
     'ai,AI Platform,yes,https://ai.example.org/,,id/index.json,AI,',
-    'ent,Enterprise,no,https://ent.example.org/,{base_url}{scheme}/{area_lower}/{id_lower}/,id/index.json,EA,',
+    'ext,Enterprise,no,https://ext.example.org/,{base_url}{scheme}/{area_lower}/{id_lower}/,id/index.json,EA,',
     'data,Data Platform,no,https://data.example.org/,{base_url}{scheme}/{id}/,id/index.json,Data,',
   ].join('\n'));
   const regs = loadRegisters({namespaces: nsFile});
   assert.equal(regs.warnings.length, 0);
-  assert.equal(regs.externalUrl('ent', 'ABB-EII-001'), 'https://ent.example.org/abb/eii/abb-eii-001/');
-  assert.equal(regs.externalUrl('ent', 'SBB-COLIAM-002'), 'https://ent.example.org/sbb/coliam/sbb-coliam-002/');
+  assert.equal(regs.externalUrl('ext', 'ABB-INT-001'), 'https://ext.example.org/abb/int/abb-int-001/');
+  assert.equal(regs.externalUrl('ext', 'SBB-IAM-002'), 'https://ext.example.org/sbb/iam/sbb-iam-002/');
   assert.equal(regs.externalUrl('data', 'ABB-012'), 'https://data.example.org/abb/ABB-012/');
 
   const outDir = path.join(dir, 'out');
   const {manifest} = writeIdRoutes({
     outDir,
     baseUrl: '/ai/',
-    map: new Map([['SBB-060', '/building-blocks/sbbs/SBB-060-entra']]),
+    map: new Map([['SBB-060', '/building-blocks/sbbs/SBB-060-agent-identity']]),
     self: regs.self,
     siteName: 'AI',
     siteUrl: 'https://ai.example.org/',
@@ -402,7 +402,7 @@ test('remark-xref linkInlineCode wraps exact-identifier inlineCode pills without
   fs.writeFileSync(nsFile, [
     'namespace,name,self,base_url,url_template,manifest,owner,notes',
     'ai,AI Platform,yes,https://ai.example.org/,,id/index.json,AI,',
-    'ent,Enterprise,no,https://ent.example.org/,{base_url}{scheme}/{id}/,id/index.json,EA,',
+    'ext,Enterprise,no,https://ext.example.org/,{base_url}{scheme}/{id}/,id/index.json,EA,',
   ].join('\n'));
   const tree = {
     type: 'root',
@@ -411,7 +411,7 @@ test('remark-xref linkInlineCode wraps exact-identifier inlineCode pills without
       children: [
         {type: 'inlineCode', value: 'SBB-060'},
         {type: 'text', value: ' and '},
-        {type: 'inlineCode', value: 'ent:SBB-COLIAM-002'},
+        {type: 'inlineCode', value: 'ext:SBB-IAM-002'},
         {type: 'text', value: ' not '},
         {type: 'inlineCode', value: 'POST /job/build'},
       ],
@@ -427,6 +427,6 @@ test('remark-xref linkInlineCode wraps exact-identifier inlineCode pills without
   assert.equal(kids[0].type, 'link');
   assert.equal(kids[0].url, '/sbbs/sbb-060');
   assert.equal(kids[2].type, 'link');
-  assert.equal(kids[2].url, 'https://ent.example.org/sbb/SBB-COLIAM-002/');
+  assert.equal(kids[2].url, 'https://ext.example.org/sbb/SBB-IAM-002/');
   assert.equal(kids[4].type, 'inlineCode');
 });
