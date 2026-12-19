@@ -430,3 +430,41 @@ test('remark-xref linkInlineCode wraps exact-identifier inlineCode pills without
   assert.equal(kids[2].url, 'https://ext.example.org/sbb/SBB-IAM-002/');
   assert.equal(kids[4].type, 'inlineCode');
 });
+
+test('cache-key changes when a register or the local map changes, and folds into a cache that is on', () => {
+  const cacheKeyPlugin = require('../scripts/docusaurus/cache-key.cjs');
+  const {cacheKey, foldCacheKey} = cacheKeyPlugin;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xref-cache-'));
+  const ns = path.join(dir, 'ns.csv');
+  const head = 'namespace,name,self,base_url,url_template,manifest,owner,notes';
+  fs.writeFileSync(ns, [head, 'ai,AI,yes,,,,,', 'ext,Ext,no,,,,,'].join('\n'));
+  const opts = {namespaces: 'ns.csv', proxies: ['missing.csv'], localMap: () => new Map([['ABB-001', '/abbs/abb-001']])};
+
+  const before = cacheKey(opts, dir);
+  assert.match(before, /^[0-9a-f]{16}$/);
+  assert.equal(cacheKey(opts, dir), before, 'stable for the same inputs');
+
+  fs.writeFileSync(ns, [head, 'ai,AI,yes,,,,,', 'ext,Ext,no,https://ext.example.org/,,,,'].join('\n'));
+  const published = cacheKey(opts, dir);
+  assert.notEqual(published, before, 'a base_url being set changes the key');
+
+  fs.writeFileSync(path.join(dir, 'missing.csv'), 'local_id,authoritative_ref\n');
+  assert.notEqual(cacheKey(opts, dir), published, 'a register appearing changes the key');
+
+  const moved = {...opts, localMap: () => new Map([['ABB-001', '/abbs/moved']])};
+  assert.notEqual(cacheKey(moved, dir), cacheKey(opts, dir), 'a page moving changes the key');
+
+  const config = {cache: {type: 'filesystem', version: '3.10'}, experiments: {cache: {version: 'r1'}}};
+  foldCacheKey(config, 'abc');
+  assert.equal(config.cache.version, '3.10-xref-abc');
+  assert.equal(config.experiments.cache.version, 'r1-xref-abc');
+  const off = {cache: false};
+  foldCacheKey(off, 'abc');
+  assert.equal(off.cache, false, 'a cache that is off stays off');
+
+  const plugin = cacheKeyPlugin({siteDir: dir}, opts);
+  assert.equal(plugin.name, 'cross-reference-cache-key');
+  const cfg = {cache: {version: 'v'}};
+  assert.deepEqual(plugin.configureWebpack(cfg), {});
+  assert.equal(cfg.cache.version, `v-xref-${cacheKey(opts, dir)}`);
+});

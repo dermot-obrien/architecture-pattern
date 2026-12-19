@@ -4,7 +4,7 @@ description: Refer to another catalogue's architecture identifiers, such as its 
 license: CC-BY-4.0 AND Apache-2.0. Content under CC BY 4.0, code under Apache-2.0; see LICENSE and NOTICE.
 compatibility: Node 18+. No other skills and no npm packages. The Docusaurus plugins work with Docusaurus 3; the registers, CLI and check work with any static site generator or none.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   homepage: https://github.com/dermot-obrien/architecture-pattern
 ---
 
@@ -76,7 +76,7 @@ Exit 0 is clean, 1 is problems, 2 is a usage or configuration error.
 
 ## Docusaurus
 
-Two plugins, wired in `docusaurus.config.js`. Both take this catalogue's own identifier map as an option, so the skill never needs to know how the catalogue finds its pages.
+Three plugins, wired in `docusaurus.config.js`. They take this catalogue's own identifier map as an option, so the skill never needs to know how the catalogue finds its pages.
 
 ```js
 const skill = '.agents/skills/cross-reference/scripts/docusaurus';
@@ -91,8 +91,15 @@ remarkPlugins: [[require(`./${skill}/remark-xref.cjs`), {
 plugins: [[require.resolve(`./${skill}/id-routes.cjs`), {
   localMap: buildLinkMap,
   namespaces: 'registers/identifier-namespaces.csv',
+}], [require.resolve(`./${skill}/cache-key.cjs`), {
+  localMap: buildLinkMap,
+  namespaces: 'registers/identifier-namespaces.csv',
+  external: 'registers/external-identifiers.csv',
+  schemes: 'registers/identifier-schemes.csv',
 }]],
 ```
+
+`cache-key` matters once a site uses Docusaurus's persistent build cache, which is on by default: a compiled page is reused until its own text, the site config or Docusaurus changes, so without it a page keeps links resolved against old registers. Give it every register path and the local map the other plugins get, plus `files` for anything else the links read; a change to any of them starts a fresh cache.
 
 `localUrlFor(id, file)` also gets the page being built, so it can return a Markdown file path relative to that page, which Docusaurus resolves and checks, or `{url, title}` for a tooltip. `localMap` is called with `{routes}`, each doc's source file to its permalink, so a catalogue that knows each identifier's file can follow the docs plugin's own routes.
 
