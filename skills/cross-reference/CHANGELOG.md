@@ -2,6 +2,16 @@
 
 # Changelog
 
+## [0.6.0] - 2026-12-20
+
+### Changed
+
+- No link lands on a proxy page. A reference to a local proxy's identifier, bare or in the catalogue's own namespace, links to the block the proxy stands in for whenever that block has a URL, whatever `redirect_on_publish` says, and stays plain text until then. A proxy page records what the catalogue assumes of the block; `redirect_on_publish` now decides only the identifier's routes. `proxyLinks = "proxy"`, in the bindings or as a `remark-xref` option, keeps the earlier rule.
+
+### Added
+
+- `proxyTarget(localId)` on the loaded registers: where a link to a proxy's identifier goes.
+
 ## [0.5.0] - 2026-12-19
 
 ### Added

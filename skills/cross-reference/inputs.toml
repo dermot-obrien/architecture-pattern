@@ -38,7 +38,17 @@ identifier in another catalogue. Columns: local_id, local_name, local_path,
 federation_role, authoritative_ref (or authoritative), authoritative_name,
 owning_domain (or enterprise_domain), owning_architect (or enterprise_ea),
 redirect_on_publish, rationale. When redirect_on_publish is true and the foreign
-namespace resolves to a URL, id-routes and remark-xref redirect straight to the master."""
+namespace resolves to a URL, id-routes redirects the identifier's routes straight to the master.
+References never link to a proxy page: see proxyLinks."""
+
+[inputs.options.proxyLinks]
+type = "string"
+required = false
+default = "authoritative"
+description = """Where a reference to a local proxy's own identifier links. "authoritative" (the
+default) links to the block the proxy stands in for, or leaves the reference as plain text
+while that block has no URL, so no link lands on a proxy page. "proxy" links to the proxy page
+until the proxy redirects, the rule before 0.6.0."""
 
 [inputs.options.localManifest]
 type = "file"

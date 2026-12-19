@@ -30,6 +30,7 @@ external      = "../registers/external-identifiers.csv"
 schemes       = "../registers/identifier-schemes.csv"      # a CSV with a prefix column
 localManifest = "../registers/local-ids.json"              # or localRegister, or localMap
 proxies       = ["../registers/abb-proxies.csv"]            # optional: local proxies of foreign blocks
+proxyLinks    = "authoritative"                            # default; "proxy" links to proxy pages
 scan          = ["../docs"]                                 # default: the whole workspace
 ```
 
@@ -72,7 +73,7 @@ A namespace's `url_template` may use `{base_url}`, `{id}`, `{id_lower}`, `{schem
 
 ### Proxies
 
-A catalogue may keep a local proxy for a block another catalogue owns, for instance to hold the ports its own designs assume until the owner publishes them. `proxies` names one proxy register, or a list of them such as one per kind: columns `local_id`, `authoritative_ref` and `redirect_on_publish`, with optional `local_name`, `local_path`, `federation_role`, `authoritative_name`, `owning_domain`, `owning_architect` and `rationale`. While `redirect_on_publish` is `false`, or the owner has no `base_url` yet, the local identifier resolves to the proxy page. Once it is `true` and the owner publishes, `remark-xref` and `id-routes` send the local identifier straight to the owner's page, and the manifest lists it under `redirects`. Pass the same `proxies` option to both plugins. Section 8 of the [specification](../skills/cross-reference/references/specification.md) has the rules.
+A catalogue may keep a local proxy for a block another catalogue owns, for instance to hold the ports its own designs assume until the owner publishes them. `proxies` names one proxy register, or a list of them such as one per kind: columns `local_id`, `authoritative_ref` and `redirect_on_publish`, with optional `local_name`, `local_path`, `federation_role`, `authoritative_name`, `owning_domain`, `owning_architect` and `rationale`. A proxy page records what this catalogue assumes of the block, such as the ports its designs expect; no link goes to it. `remark-xref` links a proxy's identifier, bare or in your own namespace, to the owner's page whenever the owner has a URL for it, and leaves it as plain text until then. `redirect_on_publish` decides the routes: once it is `true` and the owner publishes, `id-routes` sends `/id/{local_id}/` straight to the owner's page and the manifest lists it under `redirects`. Pass the same `proxies` option to both plugins. To link to proxy pages as before, set `proxyLinks = "proxy"` in the bindings, or the `proxyLinks` option of `remark-xref`. Section 8 of the [specification](../skills/cross-reference/references/specification.md) has the rules.
 
 ## Worked example
 
