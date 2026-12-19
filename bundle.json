@@ -182,6 +182,22 @@
         "runtime": "python",
         "description": "domain.py prints its commands. The model skill is imported when a domain is built or checked"
       }
+    },
+    {
+      "name": "decision-pack",
+      "path": "skills/decision-pack",
+      "version": "0.1.0",
+      "purl": "pkg:generic/dermot-obrien/architecture-pattern/decision-pack@0.1.0",
+      "requires": [],
+      "check": {
+        "command": [
+          "python",
+          "scripts/decision_pack.py",
+          "--help"
+        ],
+        "runtime": "python",
+        "description": "decision_pack.py prints its commands; its doctor checks PyMuPDF, markdown, beautifulsoup4, PyYAML, the browser and the theme"
+      }
     }
   ],
   "adapters": {

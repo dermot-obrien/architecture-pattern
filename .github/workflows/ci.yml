@@ -47,6 +47,12 @@ jobs:
           PORTFOLIO_PURE_YAML=1 python3 -m unittest discover -s skills/portfolio/tests
           PORTFOLIO_PURE_YAML=1 python3 -m unittest discover -s skills/draft/tests
 
+      # decision-pack's tests need no browser: they stand a one-page PDF in for the print.
+      - name: decision-pack tests
+        run: |
+          python3 -m pip install --quiet pymupdf markdown beautifulsoup4 pyyaml
+          python3 -m unittest discover -s skills/decision-pack/tests
+
       # register.py is standard library only, so it runs here too.
       - name: register.py numbers, registers, follows a moved folder, and fails on a duplicate
         run: |

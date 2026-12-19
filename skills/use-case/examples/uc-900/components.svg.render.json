@@ -4,5 +4,5 @@
   "layers": [
     "Structure"
   ],
-  "note": "Written by model stamp. A consumer compares sha256 with the source to detect a stale render. Commit it with the image."
+  "note": "Written by model render. A consumer compares sha256 with the source to detect a stale render. Commit it with the image."
 }
