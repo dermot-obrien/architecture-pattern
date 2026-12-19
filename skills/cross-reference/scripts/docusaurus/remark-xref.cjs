@@ -33,6 +33,11 @@
  * file path relative to that page, which Docusaurus then resolves and checks like any other
  * file link. It may return {url, title} to set the link's tooltip.
  *
+ * A local proxy's own identifier (proxies: one or more proxy registers) links to the block
+ * the proxy stands in for, or stays plain text while that block has no URL: no link lands on
+ * a proxy page, which only records what this catalogue assumes of the block. Set
+ * proxyLinks: 'proxy' to link to the proxy page instead until the proxy redirects.
+ *
  * Paths are relative to `root`, by default the working directory. Put it before any
  * plugin that links bare identifiers, which then leaves the new links alone.
  */
@@ -49,6 +54,7 @@ function remarkXref(options = {}) {
   const abs = (p) => (p ? path.resolve(root, p) : undefined);
   const warn = options.onWarn || ((m) => console.warn(`[cross-reference] ${m}`));
   const bare = Boolean(options.bare);
+  const proxyLinks = options.proxyLinks === 'proxy' ? 'proxy' : 'authoritative';
   const linkInlineCode = Boolean(options.linkInlineCode);
   let regs = options.registers || null;
   let localUrlFor = options.localUrlFor || null;
@@ -76,6 +82,10 @@ function remarkXref(options = {}) {
   }
 
   function resolveBare(id, file) {
+    if (proxyLinks !== 'proxy' && regs && typeof regs.proxyTarget === 'function') {
+      const target = regs.proxyTarget(id);
+      if (target) return {url: target.url, title: target.title};
+    }
     const redirected = regs && typeof regs.proxyRedirectUrl === 'function' ? regs.proxyRedirectUrl(id) : null;
     if (redirected) return {url: redirected.url, title: redirected.title};
     const found = localUrlFor ? localUrlFor(id, file) : null;
@@ -84,7 +94,7 @@ function remarkXref(options = {}) {
   }
 
   function resolve(ns, id, file) {
-    const r = regs.resolve(ns, id, localUrlFor && ((i) => localUrlFor(i, file)));
+    const r = regs.resolve(ns, id, localUrlFor && ((i) => localUrlFor(i, file)), {proxyLinks});
     if (r.problem) warn(`${r.problem}${file && file.path ? ` (in ${file.path})` : ''}; left unlinked`);
     return r;
   }

@@ -189,7 +189,7 @@ async function main(argv) {
     let bad = 0;
     for (const ref of rest) {
       const m = /^([a-z][a-z0-9]*):(.+)$/.exec(ref);
-      const r = m ? regs.resolve(m[1], m[2], localUrlFor) : {problem: `${ref} is not of the form namespace:ID`};
+      const r = m ? regs.resolve(m[1], m[2], localUrlFor, {proxyLinks: cfg.bindings.proxyLinks}) : {problem: `${ref} is not of the form namespace:ID`};
       if (r.url) console.log(`${ref}\t${r.url}`);
       else { bad += 1; console.log(`${ref}\tunresolved: ${r.problem}`); }
     }

@@ -210,14 +210,40 @@ function loadRegisters({namespaces, external, schemes, proxies, prefixes = []} =
   }
 
   /**
+   * Where a link to a local proxy's own identifier goes: the block it stands in for, whatever
+   * redirect_on_publish says. Returns null when the identifier is not a proxy, and
+   * {url: null, ...} when it is one but the owning catalogue has no URL for the block yet.
+   */
+  function proxyTarget(localId) {
+    const p = proxyMap.get(localId);
+    if (!p) return null;
+    const url = externalUrl(p.namespace, p.targetId);
+    const ns = nsMap.get(p.namespace);
+    const title = p.authoritativeName
+      ? `${p.authoritativeName} (${p.authoritative} in ${ns ? ns.name : p.namespace})`
+      : titleFor(p.namespace, p.targetId);
+    return {url: url || null, title, authoritative: p.authoritative};
+  }
+
+  /**
    * Resolve a reference. localUrlFor(id) gives this catalogue's own page for an identifier:
    * a URL, or {url, title}, or null. Returns {url, title, problem}: url null and problem set
    * when it can't resolve.
+   *
+   * proxyLinks says where a reference to a local proxy's own identifier goes:
+   * 'authoritative' (the default) links to the block the proxy stands in for, or leaves the
+   * reference unlinked while that block has no URL, so no link ever lands on the proxy;
+   * 'proxy' links to the proxy page unless the proxy redirects and the block has a URL.
    */
-  function resolve(namespace, id, localUrlFor) {
+  function resolve(namespace, id, localUrlFor, {proxyLinks = 'authoritative'} = {}) {
     const ns = nsMap.get(namespace);
     if (!ns) return {url: null, title: null, problem: `${namespace} is not a registered namespace`};
     if (ns.self) {
+      if (proxyLinks !== 'proxy') {
+        const target = proxyTarget(id);
+        if (target) return target.url ? {url: target.url, title: target.title, problem: null}
+          : {url: null, title: null, problem: null};
+      }
       const redirected = proxyRedirectUrl(id);
       if (redirected) return {url: redirected.url, title: redirected.title, problem: null};
       const found = localUrlFor ? localUrlFor(id) : null;
@@ -230,7 +256,7 @@ function loadRegisters({namespaces, external, schemes, proxies, prefixes = []} =
       : {url: null, title: null, problem: `${namespace}:${id} has no URL: register it in the identifier register or give ${namespace} a base_url`};
   }
 
-  return {namespaces: nsMap, ids, proxies: proxyMap, warnings, self, entry, externalUrl, titleFor, proxyRedirectUrl, resolve};
+  return {namespaces: nsMap, ids, proxies: proxyMap, warnings, self, entry, externalUrl, titleFor, proxyRedirectUrl, proxyTarget, resolve};
 }
 
 /**

@@ -326,19 +326,29 @@ test('proxy register redirects redirect_on_publish=true to the master and keeps 
   assert.equal(manifest.redirects['SBB-018'].url, 'https://ext.example.org/id/SBB-SEC-002/');
   assert.equal(manifest.ids['SBB-060'], 'sbbs/sbb-060/');
 
-  // remarkXref links bare & own-namespace references through the proxy redirect rule
-  const plugin = remarkXref({
-    registers: regs,
-    localMap: () => map,
-    bare: true,
-    onWarn: () => {},
-  });
-  const tree = para({type: 'text', value: 'Uses SBB-018, ai:SBB-018, SBB-060 and ABB-099.'});
-  plugin(tree, {path: 'doc.md'});
-  const links = tree.children[0].children.filter((k) => k.type === 'link');
-  assert.deepEqual(links.map((l) => l.url), [
+  // By default no link lands on a proxy: a proxy's identifier links to the block it stands
+  // in for, redirecting or not, and stays plain text while that block has no URL.
+  const linked = (options) => {
+    const plugin = remarkXref({registers: regs, localMap: () => map, bare: true, onWarn: () => {}, ...options});
+    const tree = para({type: 'text', value: 'Uses SBB-018, ai:SBB-018, SBB-060, ai:SBB-060 and ABB-099.'});
+    plugin(tree, {path: 'doc.md'});
+    return tree.children[0].children.filter((k) => k.type === 'link').map((l) => l.url);
+  };
+  assert.deepEqual(linked({}), [
     'https://ext.example.org/id/SBB-SEC-002/',
     'https://ext.example.org/id/SBB-SEC-002/',
+    'https://ext.example.org/id/SBB-IAM-001/',
+    'https://ext.example.org/id/SBB-IAM-001/',
+  ]);
+  assert.equal(regs.proxyTarget('ABB-099').url, null);
+  assert.equal(regs.proxyTarget('AP-001'), null);
+  assert.equal(regs.resolve('ai', 'ABB-099', (id) => map.get(id)).url, null);
+
+  // proxyLinks: 'proxy' keeps the proxy page until the proxy redirects.
+  assert.deepEqual(linked({proxyLinks: 'proxy'}), [
+    'https://ext.example.org/id/SBB-SEC-002/',
+    'https://ext.example.org/id/SBB-SEC-002/',
+    '/sbbs/sbb-060',
     '/sbbs/sbb-060',
     '/abbs/abb-099',
   ]);
