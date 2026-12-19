@@ -2,6 +2,12 @@
 
 # Changelog
 
+## [0.6.1] - 2026-12-20
+
+### Fixed
+
+- The uc-900 example is synced again with model 0.14.2 and its view re-rendered from the Structure layer, which now shows the generated key panel the diagram already carried.
+
 ## [0.6.0] - 2026-12-17
 
 ### Added

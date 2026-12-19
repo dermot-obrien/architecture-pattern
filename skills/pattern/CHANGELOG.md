@@ -2,12 +2,20 @@
 
 # Changelog
 
-## [Unreleased]
+## [0.17.0] - 2026-12-20
 
 ### Added
 
 - A scenario step's context is a derived reading, not a column: the `part_of` of the architecture building block in its optional Needs cell. Where Needs is empty, there is no context to show. `scripts/pack.mjs` reads it that way.
 - `scripts/scenario.py check` warns when a scenario step's Needs block is not among the building blocks named by the use case scenario in `Follows: UC-NNN/S1`. When Follows is absent, or that scenario names no blocks, the check stays silent.
+
+### Changed
+
+- Requires model 0.14.2 or later, the first whose sync the worked example agrees with.
+
+### Fixed
+
+- The knowledge-retrieval worked example is synced again with the model skill's sync, which since model 0.14.2 writes each scenario's layer in a new order. Its view renders unchanged; only the render record moves.
 
 ## [0.16.1] - 2026-12-14
 
