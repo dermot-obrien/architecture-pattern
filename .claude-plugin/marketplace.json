@@ -306,6 +306,31 @@
           "marketplace": "diagram-model"
         }
       ]
+    },
+    {
+      "name": "decision-pack",
+      "source": "./",
+      "strict": false,
+      "description": "Build and verify an auditable decision pack for an architecture forum: an A4 PDF with the brief, focal blocks in full, summary cards and a verification appendix, a frozen source snapshot and checksums, styled by the repository's deck theme.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Dermot O'Brien",
+        "url": "https://github.com/dermot-obrien"
+      },
+      "homepage": "https://github.com/dermot-obrien/architecture-pattern",
+      "repository": "https://github.com/dermot-obrien/architecture-pattern",
+      "license": "Apache-2.0",
+      "keywords": [
+        "architecture",
+        "decision-pack",
+        "governance",
+        "audit",
+        "agent-skill"
+      ],
+      "category": "documentation",
+      "skills": [
+        "./skills/decision-pack"
+      ]
     }
   ]
 }
