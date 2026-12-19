@@ -18,6 +18,7 @@ This repository ships nine [Agent Skills](https://agentskills.io/specification),
 | `draft` | A first draft of a placeholder, from research in the repository and online, citing every source and marked for review; see [drafting a placeholder](docs/portfolio.md#drafting-a-placeholder) |
 | `composition` | A composition lock for a capability area, capability, domain, reference architecture or pattern: git-blob and Merkle digests, a drift check, a bill of architecture, and a decision pack. It loads `gray-matter` and `marked` from the workspace through `createRequire` |
 | `one-pager` | One 16:9 slide and PDF for an architecture building block, solution building block or pattern, using only words from that document. It loads `gray-matter` and `marked` from the workspace through `createRequire` |
+| `decision-pack` | An auditable decision pack for a forum: an A4 PDF of the brief, focal blocks in full, summary cards and a verification appendix, with a frozen source snapshot and checksums, styled by the repository's deck theme and stamped with its classification. Python with PyMuPDF; see [decision packs](docs/decision-packs.md) |
 | `domain` | A domain, the technology view of a capability: the building blocks it owns and consumes, its ports, and C4-aligned views. It imports the `model` skill |
 
 `pattern` is composition. It depends on two skills that are useful on their own and live in their own repositories:

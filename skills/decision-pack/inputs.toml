@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# What this skill needs from the repository it is installed into, and nothing about where any
+# of it lives. The consuming repository answers in [suite.decision-pack] of its
+# .agents/skill-bindings.toml. Every option is optional; paths are relative to that file.
+#
+# Checked by:  python <skills>/model/bin/model.py doctor --skill decision-pack
+# Shown by:    python <skills>/decision-pack/scripts/decision_pack.py doctor
+
+[inputs]
+short_description = "Bindings for auditable decision packs: style and organisational context"
+
+[inputs.options.roots]
+type = "str"
+required = false
+description = """Comma-separated folders searched for packs (a folder with index.md and
+bill-of-architecture.json whose front matter id matches idPattern). Unset, the workspace root."""
+
+[inputs.options.idPattern]
+type = "str"
+required = false
+description = "A regular expression a pack's id matches. Unset, ^DP-."
+
+[inputs.options.theme]
+type = "file"
+required = false
+description = """A deck theme: CSS custom properties (--heading, --accent, --accent-deep,
+--accent-wash, --rule, --row-alt, --slide-fg, --font-body and others). Only the custom
+properties are read. Unset, [suite.markdown-deck] theme, else the skill's neutral colours."""
+
+[inputs.options.styles]
+type = "file"
+required = false
+description = """More custom properties, read after the theme: the pack's own --pack-band (the
+gradient under banners) and --pack-muted (secondary text), or any theme token overridden for
+packs only."""
+
+[inputs.options.organisation]
+type = "str"
+required = false
+description = "The organisation's name, on the cover and in the PDF's metadata."
+
+[inputs.options.classification]
+type = "str"
+required = false
+description = "A protective marking stamped on every page and recorded in the bill. Unset, none."
+
+[inputs.options.standard]
+type = "str"
+required = false
+description = "The name and version of the standard packs are kept to, stamped on every page."
+
+[inputs.options.standardDoc]
+type = "file"
+required = false
+description = "The standard's document, frozen into every pack's snapshot as a basis file."
+
+[inputs.options.catalogueName]
+type = "str"
+required = false
+description = "What the pack's links point to, in the verification appendix's notice."
+
+[inputs.options.documentBase]
+type = "str"
+required = false
+description = """The published site's base URL: relative links to Markdown pages become links to
+their published routes (slug, then id, then path, as Docusaurus routes them). Unset,
+[suite.markdown-deck] documentBase, else links are left as written."""
+
+[inputs.options.timezone]
+type = "str"
+required = false
+description = "An IANA time zone for the local freeze time. Unset, the machine's own."
+
+[inputs.options.names]
+type = "str"
+required = false
+description = """A command, run from the bindings folder, that prints a JSON object of identifier
+to name, or a path to such a JSON file. Identifiers in code spans are then shown out of code and
+named at their first mention in each line."""
+
+[inputs.options.plainIdentifiers]
+type = "bool"
+required = false
+description = "Show identifier-shaped code spans as plain text. Unset, on when names is set."
+
+[inputs.options.focalSections]
+type = "str"
+required = false
+description = """Comma-separated ## sections printed for a focal artefact. Unset, Summary,
+Features, Integration Points, Internals, Risks, Controls and Guardrails."""
+
+[inputs.options.summarySection]
+type = "str"
+required = false
+description = "The ## section a supporting artefact's card shows. Unset, Summary."
+
+[inputs.options.summaryCut]
+type = "str"
+required = false
+description = "A regular expression: a card's summary stops where it first matches."
+
+[inputs.options.focalDiagrams]
+type = "str"
+required = false
+description = """file=title pairs separated by semicolons: the diagrams printed after a focal
+artefact when its bill entry names none. Unset, components.svg and its decisions, risks and
+controls overlays."""
+
+[inputs.options.kindLabels]
+type = "str"
+required = false
+description = "kind=label pairs separated by semicolons, for the Type on summary cards."
+
+[inputs.options.browser]
+type = "file"
+required = false
+description = """Chrome, Chromium or Edge, for printing. Unset, DECISION_PACK_BROWSER, then the
+usual install locations and PATH."""
