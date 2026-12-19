@@ -2,6 +2,16 @@
 
 # Changelog
 
+## [0.5.0] - 2026-12-19
+
+### Added
+
+- `scripts/docusaurus/cache-key.cjs`, a Docusaurus plugin that folds a digest of the registers and the local map into the persistent build cache's version. Docusaurus reused a compiled page until its own text or the site config changed, so a page could keep links resolved against old registers after a catalogue published its `base_url`, a proxy was set to redirect or a page moved.
+
+### Changed
+
+- The tests' proxy and `url_template` fixtures use a neutral `ext:` catalogue and generic identifier areas.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

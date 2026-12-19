@@ -13,7 +13,7 @@ When a site is built, both forms of reference, in text or as a Markdown link tar
 
 ## What it needs
 
-Node 18 or newer. No other skills, no npm packages, and no particular site generator: the registers, the CLI and the check work anywhere, and the two Docusaurus plugins are optional.
+Node 18 or newer. No other skills, no npm packages, and no particular site generator: the registers, the CLI and the check work anywhere, and the Docusaurus plugins are optional.
 
 Install it like the other skills (see the [README](../README.md#install)), for example:
 
@@ -64,7 +64,9 @@ node .agents/skills/cross-reference/scripts/xref.cjs check --offline
 
 ## Docusaurus
 
-`remark-xref.cjs` turns references into links, with the block's name as a tooltip. `id-routes.cjs` writes `id/<ID>/` redirects for every identifier you publish, and the `id/index.json` manifest. Both take your catalogue's identifier map as an option; the wiring is in [SKILL.md](../skills/cross-reference/SKILL.md#docusaurus). `fromRegister('registers/catalogue.csv')` builds both options from the register. With `bare: true`, `remark-xref` also links an identifier written without a code, `AP-004`, when the register knows it, so a mention in any page becomes a link to the published pattern. With `linkInlineCode: true`, an inline code span holding exactly one identifier or reference, `` `AP-004` `` or `` `ent:ABB-024` ``, becomes a link too; a code span with anything else in it is left alone. With `schemeRoutes: true`, `id-routes` also writes `<scheme>/<ID>/`, such as `abb/ABB-024/`, and the manifest gives `scheme_template`.
+`remark-xref.cjs` turns references into links, with the block's name as a tooltip. `id-routes.cjs` writes `id/<ID>/` redirects for every identifier you publish, and the `id/index.json` manifest. Both take your catalogue's identifier map as an option; the wiring is in [SKILL.md](../skills/cross-reference/SKILL.md#docusaurus). `fromRegister('registers/catalogue.csv')` builds both options from the register. With `bare: true`, `remark-xref` also links an identifier written without a code, `AP-004`, when the register knows it, so a mention in any page becomes a link to the published pattern. With `linkInlineCode: true`, an inline code span holding exactly one identifier or reference, `` `AP-004` `` or `` `ext:ABB-024` ``, becomes a link too; a code span with anything else in it is left alone. With `schemeRoutes: true`, `id-routes` also writes `<scheme>/<ID>/`, such as `abb/ABB-024/`, and the manifest gives `scheme_template`.
+
+`cache-key.cjs` keeps Docusaurus's persistent build cache honest. Links are written into a page as it compiles, and Docusaurus reuses a compiled page until its own text, the site config or Docusaurus itself changes, so a page could keep old links after a register changed: a catalogue publishing its `base_url`, a proxy set to redirect, an identifier moving. Given the same register paths and local map as the other two, it folds a digest of them into the cache version, so a change to any of them rebuilds every page.
 
 A namespace's `url_template` may use `{base_url}`, `{id}`, `{id_lower}`, `{scheme}` (the prefix, lower case), `{scheme_upper}`, `{area}` and `{area_lower}` (a segment between prefix and number, as in `ABB-EII-001`), so a catalogue that files its pages by kind or area needs no per-identifier rows.
 
