@@ -312,7 +312,7 @@
       "source": "./",
       "strict": false,
       "description": "Build and verify an auditable decision pack for an architecture forum: an A4 PDF with the brief, focal blocks in full, summary cards and a verification appendix, a frozen source snapshot and checksums, styled by the repository's deck theme.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "Dermot O'Brien",
         "url": "https://github.com/dermot-obrien"

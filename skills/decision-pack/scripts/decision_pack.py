@@ -624,6 +624,9 @@ def refresh_bill(pack: Pack, freeze_utc: str, freeze_local: str, pin: dict | Non
             if pb["id"] in by_id:
                 a = by_id[pb["id"]]
                 pb.update({"version": a["version"], "digest": a["digest"], "digest_sha256": a["digest_sha256"]})
+                for key in ("status", "governance_stage", "review_state"):
+                    if a.get(key) not in (None, ""):
+                        pb[key] = a[key]
     pack.boa_path.write_text(json.dumps(boa, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return boa
 
