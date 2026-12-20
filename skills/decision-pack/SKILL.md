@@ -3,7 +3,7 @@ name: decision-pack
 description: Build and verify an auditable decision pack for an architecture forum, an A4 landscape PDF with a frozen source snapshot and checksums, from a decision brief and a bill of architecture kept beside it. Prints the cover and contents, the brief, the focal building blocks in full, a summary card for every supporting block, and a verification appendix; stamps every page with the pack, its classification and its digests; embeds the bill in the PDF; pins a companion pack's record; and checks later whether the record is intact and whether the catalogue has moved on since. Style comes from the repository's deck theme and its organisational context from its bindings. Use when asked to build, rebuild, freeze, archive or verify a decision pack or endorsement pack, to prepare one for a forum, or to check a pack against its sources.
 compatibility: Python 3.11+ with PyMuPDF, markdown, beautifulsoup4 and PyYAML (pip install pymupdf markdown beautifulsoup4 pyyaml), and Chrome, Chromium or Edge for printing.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   status: "Draft"
   provenance: "origin: ai-generated; review_state: ai-raw"
 ---

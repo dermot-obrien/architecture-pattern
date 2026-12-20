@@ -186,8 +186,8 @@
     {
       "name": "decision-pack",
       "path": "skills/decision-pack",
-      "version": "0.1.0",
-      "purl": "pkg:generic/dermot-obrien/architecture-pattern/decision-pack@0.1.0",
+      "version": "0.1.1",
+      "purl": "pkg:generic/dermot-obrien/architecture-pattern/decision-pack@0.1.1",
       "requires": [],
       "check": {
         "command": [

@@ -161,6 +161,24 @@ class PackTest(unittest.TestCase):
             self.assertEqual([b["path"] for b in boa["basis_files"]], ["docs/basis.md"])
             self.assertEqual(boa["root_digest_sha256"], dp.root_digest(pack.items))
 
+    def test_pinned_blocks_take_their_stage_from_the_companion(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = make_workspace(Path(td))
+            pack = dp.find_packs(dp.Workspace(root))["DP-ABB-001"]
+            pack.boa["dependency_version_pins"] = {
+                "companion_decision_pack": {"id": "DP-ABB-000"},
+                "pinned_blocks": [{"id": "ABB-000", "version": "0.9", "digest": "old", "digest_sha256": "old",
+                                   "governance_stage": "Endorsed", "status": "Final"}],
+            }
+            pin = {"version": "1.0", "root_digest": "r", "root_digest_sha256": "r", "pdf_file": "a.pdf",
+                   "pdf_sha256": "p", "snapshot_zip_file": "a.zip", "snapshot_zip_sha256": "z",
+                   "items": [{"id": "ABB-000", "version": "1.0", "digest": "d", "digest_sha256": "d" * 64,
+                              "governance_stage": "Ready", "status": "Final", "review_state": "sme-validated"}]}
+            boa = dp.refresh_bill(pack, "2026-01-01T00:00:00Z", "local", pin)
+            pinned = boa["dependency_version_pins"]["pinned_blocks"][0]
+            self.assertEqual((pinned["version"], pinned["governance_stage"], pinned["review_state"]),
+                             ("1.0", "Ready", "sme-validated"))
+
     def test_snapshot_is_deterministic_and_verify_catches_changes(self):
         with tempfile.TemporaryDirectory() as td:
             root = make_workspace(Path(td))
