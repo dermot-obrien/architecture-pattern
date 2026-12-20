@@ -478,3 +478,26 @@ test('cache-key changes when a register or the local map changes, and folds into
   assert.deepEqual(plugin.configureWebpack(cfg), {});
   assert.equal(cfg.cache.version, `v-xref-${cacheKey(opts, dir)}`);
 });
+
+test('each catalogue keeps its own identifier scheme through id_pattern', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xref-'));
+  fs.writeFileSync(path.join(dir, 'ns.csv'), [
+    'namespace,name,self,base_url,url_template,id_pattern,manifest,owner,notes',
+    'ex,Example,yes,https://e.org/,,,,,',
+    'ops,Ops,no,https://o.org/,{base_url}svc/{id}/,svc-[0-9]{2},,,',
+    'sec,Sec,no,https://s.org/,,GSC-[0-9]{3},,,',
+    'bad,Bad,no,https://b.org/,,[unclosed,,,',
+  ].join('\n'));
+  fs.writeFileSync(path.join(dir, 'ids.csv'), 'namespace,id,name,repository,url,notes\nsec,BB-001,x,y,https://s.org/x,\nsec,GSC-001,Control,y,https://s.org/gsc-001,\n');
+  fs.writeFileSync(path.join(dir, 'schemes.csv'), 'prefix\nBB\n');
+  const regs = loadRegisters({namespaces: path.join(dir, 'ns.csv'), external: path.join(dir, 'ids.csv'), schemes: path.join(dir, 'schemes.csv')});
+  assert.ok(!regs.namespaces.has('bad'));
+  assert.match(regs.warnings.join('\n'), /"bad": id_pattern is not a valid regular expression/);
+  assert.match(regs.warnings.join('\n'), /sec:BB-001: not an identifier of sec/);
+  assert.ok(regs.ids.has('sec:GSC-001'));
+
+  const {findReferences} = require('../scripts/lib/registers.cjs');
+  const hits = findReferences('See ops:svc-12, sec:GSC-001. Not sec:BB-001 or ops:SVC-12.', regs).map((h) => h[0]);
+  assert.deepEqual(hits, ['ops:svc-12', 'sec:GSC-001']);
+  assert.equal(regs.resolve('ops', 'svc-12').url, 'https://o.org/svc/svc-12/');
+});

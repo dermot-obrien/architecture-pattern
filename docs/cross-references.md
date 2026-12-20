@@ -46,7 +46,7 @@ node .agents/skills/cross-reference/scripts/check.cjs
 
 ## The two registers
 
-The namespace register has one row per catalogue, with your own marked `self = yes`. A catalogue with a published site needs only its row: its identifiers resolve to `{base_url}id/{id}/`, or to its `url_template`.
+The namespace register has one row per catalogue, with your own marked `self = yes`. A catalogue with a published site needs only its row: its identifiers resolve to `{base_url}id/{id}/`, or to its `url_template`. A catalogue whose identifiers don't look like `ABB-024` says what they look like in `id_pattern`, a regular expression, so each catalogue keeps its own identifier scheme and nothing about it is assumed.
 
 The identifier register has one row per foreign identifier whose page can't be built from its code, such as a building block kept as a page in a wiki or a file in another repository. Its `url` wins over the namespace's template.
 

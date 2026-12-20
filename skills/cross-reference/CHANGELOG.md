@@ -2,6 +2,13 @@
 
 # Changelog
 
+## [0.7.0] - 2026-12-20
+
+### Added
+
+- `id_pattern` in the namespace register: a regular expression for what a catalogue's identifiers look like, so each catalogue keeps its own identifier scheme. References in text, link targets and inline code are recognised by their catalogue's own pattern, and the identifier and proxy registers are checked against it. An empty `id_pattern` keeps the default, a prefix, a dash and more. A pattern that is not a valid regular expression skips its row with a warning.
+- `findReferences(text, registers, {bare})` in `lib/registers.cjs`: every reference in a text, each matched by its catalogue's pattern. `remark-xref` and `xref check` use it; `referenceRegex` stays for older callers and assumes the default pattern.
+
 ## [0.6.0] - 2026-12-20
 
 ### Changed

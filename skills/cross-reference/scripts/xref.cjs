@@ -27,7 +27,7 @@ Exit 0: clean. Exit 1: problems. Exit 2: usage or configuration error.`;
 
 const fs = require('fs');
 const path = require('path');
-const {loadRegisters, referenceRegex} = require('./lib/registers.cjs');
+const {loadRegisters, findReferences} = require('./lib/registers.cjs');
 const {readBindings, loadLocalMap, registerPaths, bindingPath, BINDINGS} = require('./lib/config.cjs');
 
 const DEFAULT_SKIP = ['node_modules', 'build', 'dist', '.docusaurus'];
@@ -78,9 +78,8 @@ function walk(dir, skip, out = []) {
 
 /** namespace -> id -> Set of files, for every reference in the scanned Markdown. */
 function collectRefs(root, bindings, regs) {
-  const re = referenceRegex(regs.namespaces.keys());
   const refs = new Map();
-  if (!re) return refs;
+  if (!regs.namespaces.size) return refs;
   const skip = new Set([...DEFAULT_SKIP, ...(bindings.skip || [])]);
   const dirs = bindings.scan && bindings.scan.length ? bindings.scan.map((d) => bindingPath(root, bindings, d)) : [root];
   for (const dir of dirs) {
@@ -89,7 +88,7 @@ function collectRefs(root, bindings, regs) {
       let text;
       try { text = stripCode(fs.readFileSync(file, 'utf8')); } catch { continue; }
       const rel = path.relative(root, file).split(path.sep).join('/');
-      for (const m of text.matchAll(re)) {
+      for (const m of findReferences(text, regs)) {
         if (!refs.has(m[1])) refs.set(m[1], new Map());
         const ids = refs.get(m[1]);
         if (!ids.has(m[2])) ids.set(m[2], new Set());
