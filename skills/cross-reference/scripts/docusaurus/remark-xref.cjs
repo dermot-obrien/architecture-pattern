@@ -43,10 +43,11 @@
  */
 
 const path = require('path');
-const {loadRegisters, referenceRegex, ID_SOURCE} = require('../lib/registers.cjs');
+const {loadRegisters, findReferences, ID_RE} = require('../lib/registers.cjs');
 const {toMap} = require('../lib/config.cjs');
 
-const LINK_RE = new RegExp(`^([a-z][a-z0-9]*):(${ID_SOURCE})$`);
+// A namespaced link target; the identifier is checked against its catalogue's id_pattern.
+const LINK_RE = /^([a-z][a-z0-9]*):(\S+)$/;
 const SKIP_TYPES = new Set(['link', 'linkReference', 'code', 'inlineCode', 'html']);
 
 function remarkXref(options = {}) {
@@ -58,10 +59,10 @@ function remarkXref(options = {}) {
   const linkInlineCode = Boolean(options.linkInlineCode);
   let regs = options.registers || null;
   let localUrlFor = options.localUrlFor || null;
-  let textRe;
+  let ready = false;
 
   function setup() {
-    if (regs && textRe !== undefined) return;
+    if (regs && ready) return;
     if (!regs) {
       regs = loadRegisters({
         namespaces: abs(options.namespaces),
@@ -78,7 +79,7 @@ function remarkXref(options = {}) {
         return map.get(id) || null;
       };
     }
-    textRe = referenceRegex(regs.namespaces.keys(), {bare});
+    ready = true;
   }
 
   function resolveBare(id, file) {
@@ -138,7 +139,7 @@ function remarkXref(options = {}) {
 
         if (child.type === 'link' && typeof child.url === 'string') {
           const m = LINK_RE.exec(child.url);
-          if (m && regs.namespaces.has(m[1])) {
+          if (m && regs.namespaces.has(m[1]) && regs.namespaces.get(m[1]).idRe.test(m[2])) {
             const r = resolve(m[1], m[2], file);
             if (r.url) {
               child.url = r.url;
@@ -155,8 +156,8 @@ function remarkXref(options = {}) {
           const trimmed = child.value.trim();
           const cm = LINK_RE.exec(trimmed);
           let r = null;
-          if (cm && regs.namespaces.has(cm[1])) r = resolve(cm[1], cm[2], file);
-          else if (bare && new RegExp(`^${ID_SOURCE}$`).test(trimmed)) r = resolveBare(trimmed, file);
+          if (cm && regs.namespaces.has(cm[1]) && regs.namespaces.get(cm[1]).idRe.test(cm[2])) r = resolve(cm[1], cm[2], file);
+          else if (bare && (regs.self ? regs.self.idRe : ID_RE).test(trimmed)) r = resolveBare(trimmed, file);
           if (r && r.url) {
             const link = {type: 'link', url: r.url, children: [child]};
             if (r.title) link.title = r.title;
@@ -166,12 +167,10 @@ function remarkXref(options = {}) {
           }
         }
 
-        if (child.type === 'text' && textRe) {
-          textRe.lastIndex = 0;
+        if (child.type === 'text') {
           const parts = [];
           let last = 0;
-          let m;
-          while ((m = textRe.exec(child.value)) !== null) {
+          for (const m of findReferences(child.value, regs, {bare})) {
             if (!m[1] && inHeading.has(parent)) continue;
             const r = m[1] ? resolve(m[1], m[2], file) : resolveBare(m[2], file);
             if (!r.url) continue;

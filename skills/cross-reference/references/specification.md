@@ -37,6 +37,7 @@ One row per catalogue. Every catalogue holds a copy, with `self = yes` on its ow
 | `self` | `yes` for the catalogue holding this copy |
 | `base_url` | The root of the catalogue's published site, with a trailing slash. Empty if it has none |
 | `url_template` | Optional. A page URL built from `{base_url}` and `{id}`. Empty means `{base_url}id/{id}/` |
+| `id_pattern` | Optional. A regular expression, unanchored, for what the catalogue's identifiers look like. Each catalogue keeps its own identifier scheme: a reference `ns:ID` is recognised, and register rows are checked, against this row's pattern. Empty means the default, a prefix, a dash and more (`ABB-024`, `ABB-EII-001`) |
 | `manifest` | Optional. Path of the catalogue's identifier manifest under `base_url`, normally `id/index.json` |
 | `owner` | Who answers for the catalogue's identifiers |
 | `notes` | Anything else |

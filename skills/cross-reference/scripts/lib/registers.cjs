@@ -21,8 +21,17 @@ const fs = require('fs');
 
 const DEFAULT_TEMPLATE = '{base_url}id/{id}/';
 const NAMESPACE_RE = /^[a-z][a-z0-9]{1,5}$/;
+// The identifier pattern assumed for a catalogue whose namespace row leaves id_pattern blank.
+// Each catalogue keeps its own identifier scheme: a row's id_pattern (a regular expression,
+// unanchored) says what that catalogue's identifiers look like, and wins over this default.
 const ID_SOURCE = '[A-Z][A-Z0-9]*-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*';
 const ID_RE = new RegExp(`^${ID_SOURCE}$`);
+
+/** The anchored expressions for one identifier pattern: whole id, and id at the start of text. */
+function idMatchers(pattern) {
+  const source = pattern || ID_SOURCE;
+  return {idPattern: source, idRe: new RegExp(`^(?:${source})$`), idHead: new RegExp(`^(?:${source})(?![A-Za-z0-9])`)};
+}
 
 function parseCsvRow(line) {
   const fields = [];
@@ -87,7 +96,10 @@ function loadRegisters({namespaces, external, schemes, proxies, prefixes = []} =
     if (reserved.has(code)) { skip('it is an identifier prefix, so it would read as a type'); continue; }
     if (nsMap.has(code)) { skip('duplicate'); continue; }
     const baseUrl = row.base_url && !row.base_url.endsWith('/') ? `${row.base_url}/` : (row.base_url || '');
+    let matchers;
+    try { matchers = idMatchers(row.id_pattern); } catch (e) { skip(`id_pattern is not a valid regular expression: ${e.message}`); continue; }
     nsMap.set(code, {
+      ...matchers,
       namespace: code,
       name: row.name || code,
       self: (row.self || '').toLowerCase() === 'yes',
@@ -107,13 +119,14 @@ function loadRegisters({namespaces, external, schemes, proxies, prefixes = []} =
     const ns = nsMap.get(row.namespace);
     if (!ns) { skip(`${row.namespace} is not in the namespace register`); continue; }
     if (ns.self) { skip(`${row.namespace} is this catalogue, whose identifiers live in its own registers`); continue; }
-    if (!ID_RE.test(row.id)) { skip('not an identifier of the form ABB-024'); continue; }
+    if (!ns.idRe.test(row.id)) { skip(`not an identifier of ${row.namespace} (id_pattern ${ns.idPattern})`); continue; }
     if (!/^https?:\/\//.test(row.url)) { skip('url must be absolute (http or https)'); continue; }
     if (ids.has(key)) { skip('duplicate'); continue; }
     ids.set(key, {namespace: row.namespace, id: row.id, name: row.name, repository: row.repository, url: row.url});
   }
 
   const self = selves[0] || null;
+  const selfIdRe = self ? self.idRe : ID_RE;
 
   const proxyMap = new Map();
   for (const row of [].concat(proxies || []).flatMap((f) => readCsv(f))) {
@@ -121,12 +134,13 @@ function loadRegisters({namespaces, external, schemes, proxies, prefixes = []} =
     const rawAuth = row.authoritative_ref || row.authoritative || '';
     const role = (row.federation_role || row.role || 'proxy').toLowerCase();
     const skip = (why) => warnings.push(`proxy register: skipped ${localId || '(blank)'}: ${why}`);
-    if (!ID_RE.test(localId)) { skip('local_id must be an identifier of the form ABB-024'); continue; }
+    if (!selfIdRe.test(localId)) { skip('local_id must be one of this catalogue\'s identifiers'); continue; }
     if (proxyMap.has(localId)) { skip('duplicate local_id'); continue; }
     const m = /^([a-z][a-z0-9]{1,5}):(.+)$/.exec(rawAuth); // a namespace code as NAMESPACE_RE
-    if (!m || !ID_RE.test(m[2])) { skip(`authoritative "${rawAuth}" must be of the form ns:ID`); continue; }
+    if (!m) { skip(`authoritative "${rawAuth}" must be of the form ns:ID`); continue; }
     const targetNs = nsMap.get(m[1]);
     if (!targetNs) { skip(`namespace "${m[1]}" is not in the namespace register`); continue; }
+    if (!targetNs.idRe.test(m[2])) { skip(`"${m[2]}" is not an identifier of ${m[1]} (id_pattern ${targetNs.idPattern})`); continue; }
     if (targetNs.self) { skip(`"${rawAuth}" points to this catalogue itself`); continue; }
     const redirectOnPublish = /^(true|yes|1)$/i.test(row.redirect_on_publish || '');
     proxyMap.set(localId, {
@@ -265,13 +279,51 @@ function loadRegisters({namespaces, external, schemes, proxies, prefixes = []} =
  * written without a code, with group 1 undefined or empty.
  */
 function referenceRegex(codes, {bare = false} = {}) {
+  // Kept for callers that predate id_pattern: it assumes the default pattern for every
+  // catalogue. findReferences honours each catalogue's own id_pattern.
   const names = [...codes].sort((a, b) => b.length - a.length);
   if (!bare) return names.length ? new RegExp(`(?<![\\w/:.-])(${names.join('|')}):(${ID_SOURCE})`, 'g') : null;
   const ns = names.length ? `(?:(${names.join('|')}):)?` : '()';
   return new RegExp(`(?<![\\w/:.-])${ns}(${ID_SOURCE})(?![\\w])`, 'g');
 }
 
+/**
+ * Every reference in a text, each identifier matched by its own catalogue's id_pattern. Each
+ * result is like a RegExp match: [text, code, identifier] with index. With `bare`, it also
+ * finds this catalogue's identifiers written without a code (code '').
+ */
+function findReferences(text, regs, {bare = false} = {}) {
+  const out = [];
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const codes = [...regs.namespaces.keys()].sort((a, b) => b.length - a.length);
+  if (codes.length) {
+    const re = new RegExp(`(?<![\\w/:.-])(${codes.map(esc).join('|')}):`, 'g');
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const id = regs.namespaces.get(m[1]).idHead.exec(text.slice(m.index + m[0].length));
+      if (!id) continue;
+      const hit = [m[0] + id[0], m[1], id[0]];
+      hit.index = m.index;
+      out.push(hit);
+      re.lastIndex = m.index + hit[0].length;
+    }
+  }
+  if (bare) {
+    const source = regs.self ? regs.self.idPattern : ID_SOURCE;
+    const re = new RegExp(`(?<![\\w/:.-])(${source})(?![\\w])`, 'g');
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      if (out.some((h) => m.index >= h.index && m.index < h.index + h[0].length)) continue;
+      const hit = [m[0], '', m[1]];
+      hit.index = m.index;
+      out.push(hit);
+    }
+    out.sort((a, b) => a.index - b.index);
+  }
+  return out;
+}
+
 module.exports = {
-  loadRegisters, readCsv, parseCsvRow, referenceRegex,
+  loadRegisters, readCsv, parseCsvRow, referenceRegex, findReferences, idMatchers,
   DEFAULT_TEMPLATE, NAMESPACE_RE, ID_RE, ID_SOURCE,
 };
