@@ -2,6 +2,19 @@
 
 # Changelog
 
+## [0.8.0] - 2026-12-31
+
+### Added
+
+- Shared registry sync (`scripts/lib/sync.cjs`, `xref.cjs sync [--check] [--source <dir|url>] [--self <ns>]`) and `registrySource` binding in `inputs.toml`: syncs local `identifier-namespaces.csv` (and optionally `external-identifiers.csv`) from a central folder or `https://` URL while preserving this catalogue's own `self = yes` row and excluding `self` rows from `external-identifiers.csv`. `--check` exits 1 on drift for CI.
+- Declarative front matter identifier discovery (`scripts/lib/discover.cjs`: `fromFrontmatter`, `combineLocal`, `parseFrontMatter`) and `localFrontmatter` binding: lets any catalogue resolve local identifiers (and `former_ids`/`aliases`) directly from Markdown YAML front matter without writing per-repository glue, and combine multiple local sources (`localRegister` + `localFrontmatter`).
+- Alias folders and bare-scheme index redirects in `id-routes.cjs` (`aliases: [{scheme, folder}]` and `indexes: [{folder, target}]`).
+- CLI helpers `xref.cjs dump [--json]` and `xref.cjs manifest --out <file> [--base-url <url>]` for inspecting local maps and generating a static `id/index.json` pre-build.
+
+### Fixed
+
+- `scripts/check.cjs` now handles list-valued `proxies` bindings and recognises `localFrontmatter` alongside `localManifest`, `localRegister` and `localMap`.
+
 ## [0.7.0] - 2026-12-20
 
 ### Added

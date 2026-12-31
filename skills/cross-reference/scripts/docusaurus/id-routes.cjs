@@ -63,9 +63,17 @@ function pagePath(p) {
 }
 
 /** Write the redirects and the manifest into outDir. Returns the manifest. Exported for tests. */
-function writeIdRoutes({outDir, baseUrl, map, self, siteName, siteUrl, regs, schemeRoutes = false}) {
+function writeIdRoutes({outDir, baseUrl, map, self, siteName, siteUrl, regs, schemeRoutes = false, aliases = [], indexes = []}) {
   const ids = {};
   const redirects = {};
+  const aliasByScheme = new Map();
+  for (const a of aliases || []) {
+    if (a && a.scheme && a.folder) {
+      const key = String(a.scheme).toLowerCase();
+      if (!aliasByScheme.has(key)) aliasByScheme.set(key, []);
+      aliasByScheme.get(key).push(String(a.folder).replace(/^\/|\/$/g, ''));
+    }
+  }
   let pages = 0;
   for (const [id, p] of [...map.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     // Identifiers become folder names: keep to the characters an identifier uses.
@@ -82,18 +90,35 @@ function writeIdRoutes({outDir, baseUrl, map, self, siteName, siteUrl, regs, sch
       fs.writeFileSync(path.join(dir, 'index.html'), redirectHtml(target, id));
       pages += 1;
     }
-    if (schemeRoutes) {
-      const dash = id.indexOf('-');
-      const scheme = dash > 0 ? id.slice(0, dash).toLowerCase() : '';
-      if (scheme && /^[a-z][a-z0-9]{0,8}$/.test(scheme)) {
+    const dash = id.indexOf('-');
+    const scheme = dash > 0 ? id.slice(0, dash).toLowerCase() : '';
+    if (schemeRoutes && scheme && /^[a-z][a-z0-9]{0,8}$/.test(scheme)) {
+      for (const slug of new Set([id, id.toLowerCase()])) {
+        const dir = path.join(outDir, scheme, slug);
+        fs.mkdirSync(dir, {recursive: true});
+        fs.writeFileSync(path.join(dir, 'index.html'), redirectHtml(target, id));
+        pages += 1;
+      }
+    }
+    if (scheme && aliasByScheme.has(scheme)) {
+      for (const folder of aliasByScheme.get(scheme)) {
         for (const slug of new Set([id, id.toLowerCase()])) {
-          const dir = path.join(outDir, scheme, slug);
+          const dir = path.join(outDir, folder, slug);
           fs.mkdirSync(dir, {recursive: true});
           fs.writeFileSync(path.join(dir, 'index.html'), redirectHtml(target, id));
           pages += 1;
         }
       }
     }
+  }
+  for (const idx of indexes || []) {
+    if (!idx || !idx.folder || !idx.target) continue;
+    const folder = String(idx.folder).replace(/^\/|\/$/g, '');
+    const relTarget = pagePath(idx.target);
+    const dir = path.join(outDir, folder);
+    fs.mkdirSync(dir, {recursive: true});
+    fs.writeFileSync(path.join(dir, 'index.html'), redirectHtml(`${baseUrl}${relTarget}`, folder));
+    pages += 1;
   }
   const manifest = {
     $comment: 'Identifiers this site publishes. A page is at base_url + the path given; {base_url}id/{id}/ always redirects to it.',
@@ -150,6 +175,8 @@ module.exports = function idRoutesPlugin(context, options = {}) {
         siteUrl: `${siteConfig.url}${siteConfig.baseUrl}`,
         regs,
         schemeRoutes: Boolean(options.schemeRoutes),
+        aliases: options.aliases || [],
+        indexes: options.indexes || [],
       });
       console.log(`[cross-reference] wrote ${pages} identifier redirects and id/index.json (${manifest.count} identifiers)`);
     },

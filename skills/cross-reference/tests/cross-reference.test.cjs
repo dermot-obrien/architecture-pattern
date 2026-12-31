@@ -501,3 +501,129 @@ test('each catalogue keeps its own identifier scheme through id_pattern', () => 
   assert.deepEqual(hits, ['ops:svc-12', 'sec:GSC-001']);
   assert.equal(regs.resolve('ops', 'svc-12').url, 'https://o.org/svc/svc-12/');
 });
+
+test('syncRegistry pulls central registers, preserves self = yes, filters own external rows and detects drift', async () => {
+  const {syncRegistry} = require('../scripts/lib/sync.cjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'xref-sync-'));
+  const central = path.join(root, 'central');
+  const local = path.join(root, 'local');
+  fs.mkdirSync(central, {recursive: true});
+  fs.mkdirSync(local, {recursive: true});
+
+  fs.writeFileSync(path.join(central, 'identifier-namespaces.csv'), [
+    'namespace,name,self,base_url,url_template,manifest,owner,notes',
+    'ops,Operations,yes,https://ops.example.org/,,id/index.json,Team A,',
+    'lib,Library,no,https://lib.example.org/,,id/index.json,Team B,',
+    'ext,External,no,,,,,',
+  ].join('\n') + '\n');
+  fs.writeFileSync(path.join(central, 'external-identifiers.csv'), [
+    'namespace,id,name,repository,url,notes',
+    'lib,DOC-001,Guide,lib-repo,https://lib.example.org/doc-001,',
+    'ext,NOTE-002,Note,ext-repo,https://ext.example.org/note-002,',
+  ].join('\n') + '\n');
+
+  const localNs = path.join(local, 'identifier-namespaces.csv');
+  const localExt = path.join(local, 'external-identifiers.csv');
+  fs.writeFileSync(localNs, [
+    'namespace,name,self,base_url,url_template,manifest,owner,notes',
+    'lib,Library,yes,https://lib.example.org/,,id/index.json,Team B,',
+  ].join('\n') + '\n');
+
+  const drift = await syncRegistry({namespacesFile: localNs, externalFile: localExt, source: central, check: true});
+  assert.equal(drift.changed, true);
+  assert.equal(drift.selfNamespace, 'lib');
+  assert.equal(drift.files[0].status, 'drifted');
+  assert.equal(drift.files[1].status, 'missing');
+
+  const applied = await syncRegistry({namespacesFile: localNs, externalFile: localExt, source: central, check: false});
+  assert.equal(applied.changed, true);
+  const regs = loadRegisters({namespaces: localNs, external: localExt});
+  assert.deepEqual(regs.warnings, []);
+  assert.equal(regs.self.namespace, 'lib');
+  assert.equal(regs.namespaces.get('ops').self, false);
+  assert.ok(!regs.ids.has('lib:DOC-001'), 'own namespace rows filtered out of external-identifiers.csv');
+  assert.ok(regs.ids.has('ext:NOTE-002'));
+
+  const clean = await syncRegistry({namespacesFile: localNs, externalFile: localExt, source: central, check: true});
+  assert.equal(clean.changed, false);
+  assert.deepEqual(clean.files.map((f) => f.status), ['in-sync', 'in-sync']);
+});
+
+test('fromFrontmatter discovers identifiers and former_ids, and combineLocal merges with fromRegister', () => {
+  const {fromFrontmatter, combineLocal} = require('../scripts/lib/discover.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xref-fm-'));
+  fs.mkdirSync(path.join(dir, 'docs', 'notes'), {recursive: true});
+  fs.mkdirSync(path.join(dir, 'registers'), {recursive: true});
+  fs.writeFileSync(path.join(dir, 'registers', 'schemes.csv'), 'prefix\nDOC\nOLD\nREG\n');
+  fs.writeFileSync(path.join(dir, 'registers', 'catalogue.csv'), 'id,name,path\nREG-001,Registered Page,../docs/notes/reg.md\n');
+  fs.writeFileSync(path.join(dir, 'docs', 'notes', 'reg.md'), '---\ntitle: Registered\n---\nBody\n');
+  fs.writeFileSync(path.join(dir, 'docs', 'notes', 'item.md'), [
+    '---',
+    'title: "Item One"',
+    'id_code: DOC-001',
+    'former_ids: [OLD-009]',
+    '---',
+    '# Item One',
+  ].join('\n'));
+  fs.writeFileSync(path.join(dir, 'docs', 'notes', 'caller.md'), '# Caller\n');
+
+  const fm = fromFrontmatter({root: dir, scan: ['docs'], fields: ['id_code'], schemes: 'registers/schemes.csv'});
+  const regSrc = fromRegister('registers/catalogue.csv', {root: dir});
+  const combined = combineLocal(regSrc, fm);
+
+  const caller = {path: path.join(dir, 'docs', 'notes', 'caller.md')};
+  assert.deepEqual(combined.localUrlFor('DOC-001', caller), {url: './item.md', title: 'DOC-001 Item One'});
+  assert.deepEqual(combined.localUrlFor('OLD-009', caller), {url: './item.md', title: 'OLD-009 Item One'});
+  assert.deepEqual(combined.localUrlFor('REG-001', caller), {url: './reg.md', title: 'REG-001 Registered Page'});
+  assert.equal(combined.localUrlFor('DOC-001', {path: path.join(dir, 'docs', 'notes', 'item.md')}), null);
+
+  const routes = new Map([
+    ['docs/notes/item.md', '/notes/item/'],
+    ['docs/notes/reg.md', '/notes/reg/'],
+  ]);
+  const map = combined.localMap({routes});
+  assert.equal(map.get('DOC-001'), '/notes/item/');
+  assert.equal(map.get('OLD-009'), '/notes/item/');
+  assert.equal(map.get('REG-001'), '/notes/reg/');
+});
+
+test('id-routes supports alias folders and bare-scheme index redirects', () => {
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xref-alias-'));
+  const {manifest} = writeIdRoutes({
+    outDir,
+    baseUrl: '/site/',
+    map: new Map([['DOC-001', '/docs/doc-001/']]),
+    siteName: 'Example',
+    siteUrl: 'https://example.org/site/',
+    aliases: [{scheme: 'doc', folder: 'documents'}],
+    indexes: [{folder: 'doc', target: 'docs/'}],
+  });
+  assert.equal(manifest.count, 1);
+  assert.ok(fs.existsSync(path.join(outDir, 'documents', 'DOC-001', 'index.html')));
+  assert.ok(fs.existsSync(path.join(outDir, 'documents', 'doc-001', 'index.html')));
+  const idxHtml = fs.readFileSync(path.join(outDir, 'doc', 'index.html'), 'utf-8');
+  assert.match(idxHtml, /\/site\/docs\//);
+});
+
+test('xref CLI supports dump and manifest with localFrontmatter binding', async () => {
+  const {main} = require('../scripts/xref.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xref-cli-'));
+  fs.mkdirSync(path.join(dir, '.agents'), {recursive: true});
+  fs.mkdirSync(path.join(dir, 'registers'), {recursive: true});
+  fs.mkdirSync(path.join(dir, 'docs'), {recursive: true});
+  fs.writeFileSync(path.join(dir, 'registers', 'ns.csv'), 'namespace,name,self,base_url,url_template,manifest,owner,notes\nex,Example,yes,https://ex.example.org/,,id/index.json,Owner,\n');
+  fs.writeFileSync(path.join(dir, 'docs', 'a.md'), '---\nid_code: DOC-010\ntitle: Alpha\n---\n');
+  fs.writeFileSync(path.join(dir, '.agents', 'skill-bindings.toml'), [
+    '[suite.cross-reference]',
+    'namespaces = "../registers/ns.csv"',
+    'localFrontmatter = ["id_code"]',
+    'scan = ["../docs"]',
+  ].join('\n'));
+  const outManifest = path.join(dir, 'out', 'index.json');
+  const code = await main(['manifest', '--root', dir, '--out', outManifest]);
+  assert.equal(code, 0);
+  const json = JSON.parse(fs.readFileSync(outManifest, 'utf-8'));
+  assert.equal(json.namespace, 'ex');
+  assert.equal(json.count, 1);
+  assert.equal(json.ids['DOC-010'], 'docs/a.md/');
+});
