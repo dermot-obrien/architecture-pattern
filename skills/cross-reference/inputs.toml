@@ -75,6 +75,20 @@ type = "str"
 required = false
 description = "The name of the function localMap exports, when it is not one of the defaults."
 
+[inputs.options.localFrontmatter]
+type = "list"
+required = false
+description = """Front matter field name(s) holding a document's minted identifier (for
+example ["id_code"] or ["id_code", "discovery"]). Enables declarative local discovery
+without a custom localMap module; merges after localRegister if both are set."""
+
+[inputs.options.registrySource]
+type = "string"
+required = false
+description = """Optional directory path (relative to .agents/skill-bindings.toml) or https
+base URL holding the central shared identifier-namespaces.csv (and optionally
+external-identifiers.csv) for xref.cjs sync and xref.cjs sync --check."""
+
 [inputs.options.scan]
 type = "list"
 required = false

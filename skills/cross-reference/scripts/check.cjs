@@ -41,15 +41,17 @@ if (!fs.existsSync(path.join(root, BINDINGS))) {
 if (b.namespaces) {
   const paths = registerPaths(root, b);
   for (const [key, p] of Object.entries(paths)) {
-    if (p && !fs.existsSync(p)) problems.push(`${key} = "${b[key]}" does not exist`);
+    for (const one of [].concat(p || [])) {
+      if (one && !fs.existsSync(one)) problems.push(`${key} = "${one}" does not exist`);
+    }
   }
   if (fs.existsSync(paths.namespaces)) {
     const regs = loadRegisters(paths);
     problems.push(...regs.warnings);
     if (!regs.self) warnings.push('no row in the namespace register has self = yes, so references in this catalogue\'s own code are not checked');
   }
-  if (!b.localManifest && !b.localRegister && !b.localMap) {
-    warnings.push('none of localManifest, localRegister or localMap is bound, so this catalogue\'s own references cannot be checked');
+  if (!b.localManifest && !b.localRegister && !b.localMap && !b.localFrontmatter) {
+    warnings.push('none of localManifest, localRegister, localMap or localFrontmatter is bound, so this catalogue\'s own references cannot be checked');
   } else {
     try {
       const n = loadLocalMap(root, b).size;

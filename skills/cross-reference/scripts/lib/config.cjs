@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const {registerToMap} = require('./local-register.cjs');
+const {fromFrontmatter} = require('./discover.cjs');
 
 const SUITE = 'cross-reference';
 const BINDINGS = '.agents/skill-bindings.toml';
@@ -76,21 +77,39 @@ function toMap(value) {
  */
 function loadLocalMap(root, bindings) {
   const base = bindings.base || root;
+  const out = new Map();
+  const merge = (m) => {
+    for (const [k, v] of toMap(m).entries()) if (!out.has(k)) out.set(k, v);
+  };
   if (bindings.localManifest) {
     const p = path.resolve(base, bindings.localManifest);
-    return toMap(JSON.parse(fs.readFileSync(p, 'utf-8')));
+    merge(JSON.parse(fs.readFileSync(p, 'utf-8')));
   }
   if (bindings.localRegister) {
-    return registerToMap(path.resolve(base, bindings.localRegister));
+    merge(registerToMap(path.resolve(base, bindings.localRegister)));
   }
   if (bindings.localMap) {
     const mod = require(path.resolve(base, bindings.localMap));
     const name = bindings.localMapExport;
     const fn = name ? mod[name] : (mod.buildLinkMap || mod.localMap || mod.default || (typeof mod === 'function' ? mod : null));
     if (typeof fn !== 'function') throw new Error(`${bindings.localMap} exports no function${name ? ` named ${name}` : ''}`);
-    return toMap(fn());
+    merge(fn());
   }
-  return new Map();
+  if (bindings.localFrontmatter) {
+    const fields = bindings.localFrontmatter === true ? ['id_code'] : bindings.localFrontmatter;
+    const scan = bindings.scan && bindings.scan.length ? bindings.scan.map((d) => path.resolve(base, d)) : null;
+    const schemes = bindings.schemes ? path.resolve(base, bindings.schemes) : null;
+    merge(fromFrontmatter({root, scan, skip: bindings.skip || [], fields, schemes}).toMap());
+  }
+  return out;
+}
+
+/** Resolve registrySource: keep http(s) URLs as-is, resolve relative paths against bindings base. */
+function resolveRegistrySource(root, bindings) {
+  const src = bindings.registrySource;
+  if (!src) return null;
+  if (/^https?:\/\//i.test(src)) return src;
+  return path.resolve(bindings.base || root, src);
 }
 
 /** Register paths from bindings, resolved against the bindings file's directory. */
@@ -109,4 +128,4 @@ function bindingPath(root, bindings, p) {
   return path.resolve(bindings.base || root, p);
 }
 
-module.exports = {readBindings, loadLocalMap, registerPaths, bindingPath, toMap, SUITE, BINDINGS};
+module.exports = {readBindings, loadLocalMap, registerPaths, bindingPath, resolveRegistrySource, toMap, SUITE, BINDINGS};

@@ -4,7 +4,7 @@ description: Refer to another catalogue's architecture identifiers, such as its 
 license: CC-BY-4.0 AND Apache-2.0. Content under CC BY 4.0, code under Apache-2.0; see LICENSE and NOTICE.
 compatibility: Node 18+. No other skills and no npm packages. The Docusaurus plugins work with Docusaurus 3; the registers, CLI and check work with any static site generator or none.
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
   homepage: https://github.com/dermot-obrien/architecture-pattern
 ---
 
@@ -48,7 +48,8 @@ It reads `[suite.cross-reference]` in `.agents/skill-bindings.toml`, the contrac
 | `namespaces` | Required. The namespace register |
 | `external` | The identifier register |
 | `schemes` | A CSV with a `prefix` column: this catalogue's identifier prefixes, which a code may not equal |
-| `localManifest`, `localRegister` or `localMap` | This catalogue's identifiers and their pages: as JSON, as the register CSV the pattern skill numbers from (an `id` column and a `url` or `path` column), or as a module exporting a function |
+| `localManifest`, `localRegister`, `localMap` or `localFrontmatter` | This catalogue's identifiers and their pages: as JSON, as a register CSV, as a module exporting a function, or discovered declaratively from Markdown front matter fields (such as `["id_code"]`) |
+| `registrySource` | Optional folder path or `https://` base URL of the central shared federation registry for `xref.cjs sync [--check]` |
 | `scan`, `skip` | Where `check` looks for Markdown, and directory names it never enters |
 
 ## The rules
@@ -65,11 +66,17 @@ A namespace code is 2 to 6 lower case letters or digits, starting with a letter.
 | Check references | `xref.cjs check`. Report each error with the file it is in. `--offline` skips other catalogues' manifests |
 | Give identifiers stable addresses | Add the `id-routes` plugin to the site (below). Every build then publishes `id/<ID>/` and `id/index.json` |
 
+| Sync shared registers | `xref.cjs sync [--check]`: refresh local `identifier-namespaces.csv` (and `external-identifiers.csv`) from `registrySource`, preserving this catalogue's own `self = yes` row and filtering out self rows from `external-identifiers.csv` |
+| Dump map or pre-build manifest | `xref.cjs dump [--json]` prints the local identifier map; `xref.cjs manifest --out <file>` writes a static `id/index.json` before build |
+
 ```bash
 node <skills>/cross-reference/scripts/xref.cjs validate
 node <skills>/cross-reference/scripts/xref.cjs list
 node <skills>/cross-reference/scripts/xref.cjs resolve ops:ABB-024
 node <skills>/cross-reference/scripts/xref.cjs check [--offline]
+node <skills>/cross-reference/scripts/xref.cjs sync [--check]
+node <skills>/cross-reference/scripts/xref.cjs dump --json
+node <skills>/cross-reference/scripts/xref.cjs manifest --out static/id/index.json
 ```
 
 Exit 0 is clean, 1 is problems, 2 is a usage or configuration error.

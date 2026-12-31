@@ -13,6 +13,9 @@ to the working directory.
   node xref.cjs list                 the registered namespaces and identifiers
   node xref.cjs resolve <ref>...     print the URL each reference links to
   node xref.cjs check [--offline]    check every reference in the Markdown files
+  node xref.cjs sync [--check]       sync shared registers from registrySource (preserve self = yes)
+  node xref.cjs dump [--json]        print this catalogue's resolved local identifier map
+  node xref.cjs manifest --out <f>   write a static id/index.json manifest before build
 
 check reports a reference this catalogue does not publish, or that no URL can be built
 for, as an error. Another catalogue's references are checked against its manifest
@@ -22,13 +25,16 @@ Fenced and inline code are ignored, so examples in documentation are never check
 
 Flags: --root <dir>  --bindings <file>  --namespaces <csv>  --external <csv>
        --schemes <csv>  --local-manifest <json>  --local-register <csv>
-       --local-map <module>  --json
+       --local-map <module>  --source <dir|url>  --self <ns>  --check
+       --out <file>  --base-url <url>  --json
 Exit 0: clean. Exit 1: problems. Exit 2: usage or configuration error.`;
 
 const fs = require('fs');
 const path = require('path');
-const {loadRegisters, findReferences} = require('./lib/registers.cjs');
-const {readBindings, loadLocalMap, registerPaths, bindingPath, BINDINGS} = require('./lib/config.cjs');
+const {loadRegisters, findReferences, DEFAULT_TEMPLATE} = require('./lib/registers.cjs');
+const {readBindings, loadLocalMap, registerPaths, bindingPath, resolveRegistrySource, BINDINGS} = require('./lib/config.cjs');
+const {syncRegistry} = require('./lib/sync.cjs');
+const {pagePath} = require('./docusaurus/id-routes.cjs');
 
 const DEFAULT_SKIP = ['node_modules', 'build', 'dist', '.docusaurus'];
 
@@ -36,7 +42,7 @@ function parseArgs(argv) {
   const out = {_: [], flags: {}};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--offline' || a === '--json' || a === '-h' || a === '--help') out.flags[a.replace(/^-+/, '')] = true;
+    if (a === '--offline' || a === '--json' || a === '--check' || a === '-h' || a === '--help') out.flags[a.replace(/^-+/, '')] = true;
     else if (a.startsWith('--')) out.flags[a.slice(2)] = argv[++i];
     else out._.push(a);
   }
@@ -196,6 +202,63 @@ async function main(argv) {
   }
   if (cmd === 'check') {
     try { return (await check(cfg, {offline: flags.offline})) ? 1 : 0; } catch (e) { console.error(e.message); return 2; }
+  }
+  if (cmd === 'sync') {
+    try {
+      const paths = registerPaths(cfg.root, cfg.bindings);
+      const source = flags.source || resolveRegistrySource(cfg.root, cfg.bindings);
+      const res = await syncRegistry({
+        namespacesFile: paths.namespaces,
+        externalFile: paths.external,
+        source,
+        selfNamespace: flags.self,
+        check: Boolean(flags.check),
+      });
+      if (res.skipped) { console.log(res.reason); return 0; }
+      for (const f of res.files) console.log(`  ${f.status.padEnd(8)} ${f.name}`);
+      if (flags.check && res.changed) { console.log('registry drift detected: run xref.cjs sync'); return 1; }
+      return 0;
+    } catch (e) { console.error(e.message); return 2; }
+  }
+  if (cmd === 'dump') {
+    try {
+      const map = loadLocalMap(cfg.root, cfg.bindings);
+      const entries = [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
+      if (flags.json) console.log(JSON.stringify(Object.fromEntries(entries), null, 2));
+      else for (const [k, v] of entries) console.log(`${k}\t${v}`);
+      return 0;
+    } catch (e) { console.error(e.message); return 2; }
+  }
+  if (cmd === 'manifest') {
+    try {
+      const map = loadLocalMap(cfg.root, cfg.bindings);
+      const self = regs.self;
+      const baseUrl = flags['base-url'] || (self && self.baseUrl) || '/';
+      const ids = {};
+      for (const [id, p] of [...map.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+        if (!p || !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(id)) continue;
+        ids[id] = pagePath(p);
+      }
+      const manifest = {
+        $comment: 'Identifiers this site publishes. A page is at base_url + the path given; {base_url}id/{id}/ always redirects to it.',
+        namespace: self ? self.namespace : null,
+        name: self ? self.name : null,
+        base_url: baseUrl,
+        url_template: DEFAULT_TEMPLATE,
+        count: Object.keys(ids).length,
+        ids,
+      };
+      const json = `${JSON.stringify(manifest, null, 2)}\n`;
+      if (flags.out) {
+        const outFile = path.resolve(flags.out);
+        fs.mkdirSync(path.dirname(outFile), {recursive: true});
+        fs.writeFileSync(outFile, json, 'utf-8');
+        console.log(`[cross-reference] wrote ${outFile} (${manifest.count} identifiers)`);
+      } else {
+        console.log(json);
+      }
+      return 0;
+    } catch (e) { console.error(e.message); return 2; }
   }
   console.error(`unknown command ${cmd}\n\n${HELP}`);
   return 2;
